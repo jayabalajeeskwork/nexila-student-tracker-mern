@@ -1,0 +1,1 @@
+import CrudPage from'../components/CrudPage';export default function Programs(){return <CrudPage title="Program types" endpoint="/programs" fields={[{name:'code',label:'Code'},{name:'name',label:'Program name'}]} columns={[{key:'code',label:'Code'},{key:'name',label:'Program name'},{key:'isActive',label:'Active',render:x=>x.isActive?'Yes':'No'}]}/>}

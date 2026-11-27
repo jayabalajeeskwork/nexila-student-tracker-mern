@@ -1,0 +1,2 @@
+import CrudPage from'../components/CrudPage';
+export default function Domains(){return <CrudPage title="Domains" endpoint="/domains" fields={[{name:'name',label:'Domain name'},{name:'code',label:'Short code',required:false}]} columns={[{key:'name',label:'Domain'},{key:'code',label:'Code'},{key:'modules',label:'Modules',render:x=>(x.modules||[]).length},{key:'syllabus',label:'Syllabus topics',render:x=>(x.modules||[]).reduce((n,m)=>n+(m.syllabus||[]).length,0)}]}/>}

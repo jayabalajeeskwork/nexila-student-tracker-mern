@@ -1,0 +1,1 @@
+export default function Stat({label,value,sub}){return <article className="card stat"><small>{label}</small><strong>{value??'—'}</strong>{sub&&<small>{sub}</small>}</article>}

@@ -1,0 +1,1 @@
+export default function Modal({title,onClose,children}){return <div className="backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><section className="modal"><header className="row between"><h3>{title}</h3><button className="ghost" onClick={onClose}>×</button></header>{children}</section></div>}
