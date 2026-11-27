@@ -1,0 +1,2615 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Student Tracker</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f3f6fc;
+        --card: #fff;
+        --ink: #14213d;
+        --mut: #5a6685;
+        --pri: #3c6cde;
+        --onp: #fff;
+        --line: #dbe3f3;
+        --ok: #1a7f4b;
+        --bad: #c0341d;
+        --warn: #d94f00;
+        --soft: #e8effc;
+        --pri2: #365490;
+        --teal: #66a8a8;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0c1220;
+          --card: #141d33;
+          --ink: #e6ecfa;
+          --mut: #9aa8c9;
+          --pri: #7aa2f4;
+          --onp: #0a1226;
+          --line: #25324f;
+          --ok: #5bd08f;
+          --bad: #ff8b78;
+          --warn: #ff8a45;
+          --soft: #1b2a4d;
+          --pri2: #a9c0f5;
+          --teal: #7fc0c0;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0c1220;
+        --card: #141d33;
+        --ink: #e6ecfa;
+        --mut: #9aa8c9;
+        --pri: #7aa2f4;
+        --onp: #0a1226;
+        --line: #25324f;
+        --ok: #5bd08f;
+        --bad: #ff8b78;
+        --warn: #ff8a45;
+        --soft: #1b2a4d;
+        --pri2: #a9c0f5;
+        --teal: #7fc0c0;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 Figtree,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 14px 14px 96px;
+      }
+      header {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 14px 14px 0;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 14px 0 8px;
+        color: var(--pri2);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 0 0 10px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .sp {
+        justify-content: space-between;
+      }
+      .mut {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      .b {
+        font-weight: 700;
+      }
+      .bad {
+        color: var(--bad);
+      }
+      input,
+      select {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        margin: 0 0 8px;
+        min-height: 44px;
+      }
+      button,
+      .btn {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        min-height: 44px;
+        background: var(--pri);
+        color: var(--onp);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      .alt {
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .lnk {
+        background: none;
+        color: var(--pri);
+        padding: 6px 8px;
+        min-height: 36px;
+      }
+      .bar {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--pri);
+      }
+      .seg .s {
+        background: var(--pri);
+        color: var(--onp);
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .seg button {
+        flex: 1;
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .seg .p {
+        background: var(--ok);
+        color: #fff;
+      }
+      .seg .a {
+        background: var(--bad);
+        color: #fff;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        display: flex;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      nav button {
+        flex: 1;
+        background: none;
+        color: var(--mut);
+        border-radius: 0;
+        min-height: 58px;
+        font-size: 11px;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 0;
+      }
+      nav .on {
+        color: var(--pri);
+        box-shadow: inset 0 3px 0 var(--pri);
+      }
+      .empty {
+        text-align: center;
+        color: var(--mut);
+        padding: 24px 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .grid .card {
+        margin: 0;
+      }
+      .stat {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 99px;
+        background: var(--soft);
+        white-space: nowrap;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        z-index: 20;
+      }
+      .drawer {
+        background: var(--card);
+        width: 80%;
+        max-width: 320px;
+        height: 100%;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 16px;
+        overflow: auto;
+      }
+      .drawer button.m {
+        width: 100%;
+        justify-content: flex-start;
+        background: none;
+        color: var(--ink);
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+      }
+      textarea {
+        width: 100%;
+        min-height: 200px;
+        font:
+          13px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+        white-space: pre;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 8px;
+      }
+      .logo {
+        background: #fff;
+        border-radius: 14px;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+      const { useState, useEffect } = React,
+        h = htm.bind(React.createElement);
+      const KEY = "student-tracker-v2",
+        uid = () => Math.random().toString(36).slice(2, 9);
+      const ld = (o) => {
+          const d = new Date(Date.now() - o * 864e5);
+          return new Date(d - d.getTimezoneOffset() * 6e4)
+            .toISOString()
+            .slice(0, 10);
+        },
+        today = () => ld(0),
+        yday = () => ld(1);
+      const money = (n) => "₹" + (+n || 0).toLocaleString("en-IN");
+      const cat = (a, t) => {
+        if (!t) return ["No data", "var(--mut)"];
+        const r = (a / t) * 100;
+        return r >= 80
+          ? ["Regular", "var(--ok)"]
+          : r >= 60
+            ? ["Average", "var(--warn)"]
+            : ["Low", "var(--bad)"];
+      };
+      const wa = (p, m) => {
+        let n = (p || "").replace(/\D/g, "");
+        if (n.length === 10) n = "91" + n;
+        return "https://wa.me/" + n + "?text=" + encodeURIComponent(m);
+      };
+      const WD = [
+          "09:30 – 10:30",
+          "10:30 – 11:30",
+          "11:30 – 12:30",
+          "12:30 – 01:30",
+          "02:00 – 03:00",
+          "03:00 – 04:00",
+          "04:00 – 05:00",
+          "05:00 – 06:00",
+          "06:00 – 07:00",
+          "07:00 – 08:00",
+        ],
+        WE = ["09:30 – 12:30", "01:00 – 04:00", "04:30 – 07:30"];
+      const mt = (m) => m.syl.reduce((x, s) => x + s.n, 0),
+        tot = (dm) => dm.modules.reduce((a, m) => a + mt(m), 0);
+      const MON = [
+        "JAN",
+        "FEB",
+        "MAR",
+        "APR",
+        "MAY",
+        "JUN",
+        "JUL",
+        "AUG",
+        "SEP",
+        "OCT",
+        "NOV",
+        "DEC",
+      ];
+      let PROGS = [
+          ["INT", "Internship"],
+          ["COR", "Course"],
+          ["PRJ", "Project"],
+        ],
+        PN = { INT: "Internship", COR: "Course", PRJ: "Project" };
+      const DEFP = [
+          { code: "INT", name: "Internship" },
+          { code: "COR", name: "Course" },
+          { code: "PRJ", name: "Project" },
+        ],
+        PAYM = ["Cash", "UPI", "Card", "Bank transfer"],
+        pg = (x) => x.prog || "COR",
+        spg = (d, s) =>
+          s.prog || pg(d.batches.find((b) => b.id === s.batch) || {});
+      const dcode = (dm) =>
+        dm
+          ? (
+              dm.code ||
+              (/\s/.test(dm.name.trim())
+                ? dm.name
+                    .trim()
+                    .split(/\s+/)
+                    .map((w) => w[0])
+                    .join("")
+                : dm.name.trim()
+              ).slice(0, 5)
+            )
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, "")
+          : "XXX";
+      const nowMY = () => {
+          const n = new Date();
+          return MON[n.getMonth()] + String(n.getFullYear()).slice(2);
+        },
+        pre = (d, f, my) =>
+          f.prog +
+          "_" +
+          dcode(d.domains.find((x) => x.id === f.domain)) +
+          "_" +
+          (my || nowMY()) +
+          "_",
+        bname = (d, f, my) => pre(d, f, my) + String(f.suf).padStart(3, "0"),
+        parseB = (b) => {
+          const m = /^[A-Z0-9]{2,5}_[A-Z0-9]+_([A-Z]{3}\d{2})_(\d{1,3})$/.exec(
+            b.name || "",
+          );
+          return m ? { my: m[1], suf: m[2] } : { my: "", suf: "" };
+        };
+      const DAYS = [15, 30, 60, 90, 120, 150, 180],
+        addD = (s, n) => {
+          const x = new Date(s + "T00:00:00");
+          x.setDate(x.getDate() + n);
+          return new Date(x - x.getTimezoneOffset() * 6e4)
+            .toISOString()
+            .slice(0, 10);
+        },
+        dueOf = (b) => (b && b.start && b.days ? addD(b.start, +b.days) : null);
+      const streak = (d, sid) => {
+        const r = Object.entries(d.att)
+          .filter(([k, x]) => sid in x)
+          .map(([k, x]) => [k.split("|")[0], x[sid]])
+          .sort((a, b) => b[0].localeCompare(a[0]));
+        let n = 0;
+        for (const [, v] of r) {
+          if (v) break;
+          n++;
+        }
+        return n;
+      };
+      const S = (t, n) => ({ id: uid(), t, n });
+      const LOGO =
+        "data:image/png;base64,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";
+      const mkUsers = (v) => [
+        {
+          id: uid(),
+          role: "superadmin",
+          user: "superadmin",
+          pw: "super@123",
+          ref: "",
+        },
+        { id: uid(), role: "admin", user: "admin", pw: "admin@123", ref: "" },
+        ...v.tutors.map((t) => ({
+          id: uid(),
+          role: "tutor",
+          user: t.phone,
+          pw: "Pass@" + t.phone.slice(-4),
+          ref: t.id,
+        })),
+        ...v.students.map((s) => ({
+          id: uid(),
+          role: "student",
+          user: s.phone,
+          pw: "Pass@" + s.phone.slice(-4),
+          ref: s.id,
+        })),
+      ];
+      const seed = () => {
+        const s = seed0();
+        s.users = mkUsers(s);
+        return s;
+      };
+      const seed0 = () => {
+        const [d1, d2, b1, b2, s1, s2, s3, t1, t2] = Array.from(
+          { length: 9 },
+          uid,
+        );
+        return {
+          me: { role: "superadmin", id: "" },
+          progs: DEFP.map((x) => ({ ...x })),
+          domains: [
+            {
+              id: d1,
+              name: "Full Stack Development",
+              modules: [
+                {
+                  id: uid(),
+                  name: "Frontend",
+                  syl: [S("HTML and CSS", 6), S("JavaScript", 10)],
+                },
+                {
+                  id: uid(),
+                  name: "React",
+                  syl: [S("Components and hooks", 8)],
+                },
+              ],
+            },
+            {
+              id: d2,
+              name: "Python Programming",
+              modules: [
+                {
+                  id: uid(),
+                  name: "Basics",
+                  syl: [S("Syntax and data types", 4), S("Functions", 5)],
+                },
+              ],
+            },
+          ],
+          tutors: [
+            { id: t1, name: "Suresh Babu", phone: "9876500201", domains: [d1] },
+            { id: t2, name: "Meena K", phone: "9876500202", domains: [d2] },
+          ],
+          batches: [
+            {
+              id: b1,
+              name: "FSD – Morning",
+              domain: d1,
+              tutor: t1,
+              type: "weekday",
+              slot: WD[0],
+              start: today(),
+              days: 90,
+              status: "active",
+            },
+            {
+              id: b2,
+              name: "Python – Weekend",
+              domain: d2,
+              tutor: t2,
+              type: "weekend",
+              slot: WE[0],
+              start: today(),
+              days: 60,
+              status: "active",
+            },
+          ],
+          students: [
+            {
+              id: s1,
+              name: "Arun Kumar",
+              phone: "9876500001",
+              parent: "9876500101",
+              batch: b1,
+              fee: 45000,
+            },
+            {
+              id: s2,
+              name: "Divya R",
+              phone: "9876500002",
+              parent: "9876500102",
+              batch: b1,
+              fee: 45000,
+            },
+            {
+              id: s3,
+              name: "Karthik S",
+              phone: "9876500003",
+              parent: "9876500103",
+              batch: b2,
+              fee: 12000,
+            },
+          ],
+          att: {},
+          pays: [],
+        };
+      };
+      const load = () => {
+        try {
+          const v = JSON.parse(localStorage.getItem(KEY));
+          if (v && v.domains) {
+            v.users = v.users || mkUsers(v);
+            v.progs = v.progs || DEFP.map((x) => ({ ...x }));
+            return v;
+          }
+          const o = JSON.parse(localStorage.getItem("student-tracker-v1"));
+          if (o && o.students)
+            return {
+              ...seed(),
+              students: o.students,
+              att: o.att || {},
+              pays: o.pays || [],
+              batches: o.batches.map((b) => ({
+                id: b.id,
+                name: b.name,
+                domain: "",
+                tutor: b.tutor || "",
+                type: "weekday",
+                slot: "",
+                start: "",
+                status: "active",
+              })),
+              tutors: (o.tutors || []).map((t) => ({ ...t, domains: [] })),
+            };
+        } catch (e) {}
+        return seed();
+      };
+
+      let ROLE = "superadmin";
+      const isA = () => ROLE === "superadmin" || ROLE === "admin";
+      const Ic = ({ p }) =>
+        h`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d=${p}/></svg>`;
+      function Del({ go, label = "Remove" }) {
+        const [s, S] = useState(false);
+        if (!isA()) return null;
+        return h`<button class="lnk bad" onClick=${() => (s ? go() : (S(true), setTimeout(() => S(false), 3000)))}>${s ? "Tap again to confirm" : label}</button>`;
+      }
+      const Ph = ({ v, set, ph }) =>
+        h`<div><input placeholder=${ph} inputMode="numeric" maxLength=${10} value=${v} onChange=${(e) => set(e.target.value.replace(/\D/g, "").slice(0, 10))}/>${v && v.length < 10 && h`<div class="mut bad" style=${{ marginTop: -4, marginBottom: 8 }}>Enter all 10 digits</div>`}</div>`;
+      const Back = ({ go, l }) =>
+        h`<button class="lnk" onClick=${go}>‹ ${l}</button>`;
+      const Seg = ({ v, set, o }) =>
+        h`<div class="seg">${o.map(([k, l]) => h`<button key=${k} class=${v === k ? "s" : ""} onClick=${() => set(k)}>${l}</button>`)}</div>`;
+      const Pw = ({ v, set, ph, onKey }) => {
+        const [s, S] = useState(false);
+        return h`<div style=${{ position: "relative" }}><input type=${s ? "text" : "password"} placeholder=${ph} value=${v} onChange=${(e) => set(e.target.value)} onKeyDown=${onKey} style=${{ paddingRight: 46 }}/><button aria-label=${s ? "Hide password" : "Show password"} onClick=${() => S(!s)} style=${{ position: "absolute", right: 2, top: 0, background: "none", color: "var(--mut)", padding: "0 12px" }}><${Ic} p=${s ? "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22" : "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"}/></button></div>`;
+      };
+      function SRow({ d, s, att, go }) {
+        const b = d.batches.find((x) => x.id === s.batch) || {},
+          dm = d.domains.find((x) => x.id === b.domain),
+          T = dm ? tot(dm) : 0,
+          due = dueOf(b),
+          late = !s.comp && due && due < today();
+        return h`<div class="card" style=${{ cursor: "pointer" }} onClick=${go}><div class="row sp"><span class="b">${s.name}</span>${s.comp ? h`<span class="tag" style=${{ color: "var(--ok)" }}>Completed</span>` : late && h`<span class="tag" style=${{ color: "var(--bad)" }}>Overdue</span>`}</div><div class="mut">${PN[spg(d, s)]} · ${dm ? dm.name : "No domain"} · ${b.name || "No batch"}</div><div class="mut">${att(s.id)[0]} of ${T} classes attended</div>${late && h`<div class="mut bad">Course not completed by ${due}</div>`}</div>`;
+      }
+      function BForm({ d, f, set, save, cancel, label }) {
+        const ok =
+          (f.my ? f.suf : f.name.trim()) &&
+          f.domain &&
+          f.start &&
+          f.slot &&
+          f.days;
+        return h`<div class="card"><${PSel} v=${f.prog || "COR"} set=${(x) => set({ ...f, prog: x })}/>${f.my ? h`<div class="mut">Batch name</div><div class="row" style=${{ flexWrap: "nowrap", marginBottom: 8 }}><span class="tag" style=${{ padding: "10px 12px", fontSize: 14 }}>${pre(d, { ...f, prog: f.prog || "COR" }, f.my)}</span><input style=${{ margin: 0 }} inputMode="numeric" value=${f.suf} onChange=${(e) => set({ ...f, suf: e.target.value.replace(/\D/g, "").slice(0, 3) })}/></div>` : h`<input placeholder="Batch name" value=${f.name} onChange=${(e) => set({ ...f, name: e.target.value })}/>`}
+<select value=${f.domain} onChange=${(e) => set({ ...f, domain: e.target.value, tutor: "" })}><option value="">Choose domain</option>${d.domains.map((x) => h`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select>
+<select value=${f.tutor || ""} onChange=${(e) => set({ ...f, tutor: e.target.value })}><option value="">No tutor</option>${d.tutors.filter((t) => !f.domain || t.domains.includes(f.domain)).map((t) => h`<option key=${t.id} value=${t.id}>${t.name}</option>`)}</select>
+<div class="mut">Start date</div><input type="date" value=${f.start} onChange=${(e) => set({ ...f, start: e.target.value })}/>
+<select value=${f.days} onChange=${(e) => set({ ...f, days: e.target.value })}><option value="">Days to complete the course</option>${DAYS.map((x) => h`<option key=${x} value=${x}>${x} days</option>`)}</select>
+<div class="seg">${[
+          ["weekday", "Weekdays (Mon–Fri)"],
+          ["weekend", "Weekend (Sat–Sun)"],
+        ].map(
+          ([k, l]) =>
+            h`<button key=${k} class=${f.type === k ? "p" : ""} onClick=${() => set({ ...f, type: k, slot: "" })}>${l}</button>`,
+        )}</div>
+<select value=${f.slot} onChange=${(e) => set({ ...f, slot: e.target.value })}><option value="">Choose timing</option>${(f.type === "weekday" ? WD : WE).map((x) => h`<option key=${x} value=${x}>${x}</option>`)}</select>
+<div class="row"><button disabled=${!ok} onClick=${save}>${label}</button><button class="alt" onClick=${cancel}>Cancel</button></div></div>`;
+      }
+      const Add = ({ on, set }) =>
+        isA() &&
+        h`<button class=${on ? "alt" : ""} onClick=${() => set(!on)}>${on ? "Close" : "Add"}</button>`;
+
+      function Overview({ d, vb, vs, vd, up, paid, att, nav, bn }) {
+        const [sub, setSub] = useState(null),
+          [rf, setRf] = useState("all"),
+          [ca, setCa] = useState(""),
+          [cb, setCb] = useState("");
+        if (ROLE === "student")
+          return h`<${StuHome} d=${d} vs=${vs} att=${att} bn=${bn}/>`;
+        const ab = vs
+          .filter((s) => !s.comp && streak(d, s.id) >= 3)
+          .sort((x, y) => streak(d, y.id) - streak(d, x.id));
+        if (sub && sub !== "list")
+          return h`<${Prof} d=${d} up=${up} paid=${paid} att=${att} sid=${sub} back=${() => setSub("list")}/>`;
+        if (sub === "list")
+          return h`<div><${Back} go=${() => setSub(null)} l="Overview"/><h2 style=${{ marginTop: 4 }}>Long absentees (${ab.length})</h2><div class="mut" style=${{ marginBottom: 8 }}>Absent for the last 3 or more classes in a row.</div>${ab.length ? ab.map((s) => h`<div class="card" key=${s.id} style=${{ cursor: "pointer" }} onClick=${() => setSub(s.id)}><div class="row sp"><span class="b">${s.name}</span><span class="tag" style=${{ color: "var(--bad)" }}>${streak(d, s.id)} absent in a row</span></div><div class="mut">${(d.batches.find((b) => b.id === s.batch) || {}).name || "—"} · ${s.phone}</div></div>`) : h`<div class="empty">No long absentees right now.</div>`}</div>`;
+        const t = today();
+        let p = 0,
+          a = 0;
+        const r = rng(rf, ca, cb),
+          inR = (x) => !r || (x >= r[0] && x <= r[1]);
+        Object.entries(d.att).forEach(([k, rec]) => {
+          const [dt, bid] = k.split("|");
+          if (!inR(dt) || !vb.some((b) => b.id === bid)) return;
+          vs.forEach((s) => {
+            if (s.batch === bid) {
+              if (rec[s.id] === true) p++;
+              if (rec[s.id] === false) a++;
+            }
+          });
+        });
+        const fs = vs.filter((s) =>
+            inR(
+              s.joined ||
+                (d.batches.find((b) => b.id === s.batch) || {}).start ||
+                "",
+            ),
+          ),
+          bs = vb.filter((b) => b.status === "active" && inR(b.start || "")),
+          rev = fs.reduce((x, s) => x + s.fee, 0),
+          col = d.pays
+            .filter((x) => inR(x.date) && vs.some((s) => s.id === x.sid))
+            .reduce((x, y) => x + y.amt, 0),
+          pend = fs.reduce((x, s) => x + Math.max(0, s.fee - paid(s.id)), 0);
+        const T3 = addD(today(), 3),
+          rem = isA()
+            ? d.students.filter(
+                (s) => s.fee - paid(s.id) > 0 && s.nextDue && s.nextDue <= T3,
+              )
+            : [],
+          od = rem.filter((s) => s.nextDue < today()).length,
+          dtd = rem.filter((s) => s.nextDue === today()).length;
+        return h`<div><div class="row sp"><h2>Overview</h2><select aria-label="Date filter" style=${{ width: "auto", margin: 0, minHeight: 40 }} value=${rf} onChange=${(e) => setRf(e.target.value)}>${[
+          ["all", "All dates"],
+          ["today", "Today"],
+          ["week", "This week"],
+          ["lweek", "Last week"],
+          ["month", "This month"],
+          ["lmonth", "Last month"],
+          ["year", "This year"],
+          ["lyear", "Last year"],
+          ["custom", "Custom range"],
+        ].map(
+          ([k, l]) => h`<option key=${k} value=${k}>${l}</option>`,
+        )}</select></div>${rf === "custom" && h`<div class="row" style=${{ flexWrap: "nowrap", marginTop: 8 }}><input type="date" aria-label="From" value=${ca} onChange=${(e) => setCa(e.target.value)}/><input type="date" aria-label="To" value=${cb} onChange=${(e) => setCb(e.target.value)}/></div>`}${isA() && rem.length > 0 && h`<div class="card" style=${{ cursor: "pointer", borderColor: "var(--warn)" }} onClick=${() => nav("fees")}><div class="row sp"><span class="b">Fee reminders</span><span class="tag" style=${{ color: "var(--warn)" }}>${rem.length}</span></div><div class="mut">${od} overdue · ${dtd} due today · ${rem.length - od - dtd} due in the next 3 days</div></div>`}<div class="grid">${[["Students", fs.length, "students"], ["Active batches", bs.length, "batches"], ["Active internship batches", bs.filter((b) => pg(b) === "INT").length, "batches", { prog: "INT" }], ...(isA() ? [["Tutors", d.tutors.length, "tutors"]] : []), ["Domains", vd.length, "domains"], ["Present", p, "attend"], ["Absent", a, "attend"]].map(([l, v, k, x]) => h`<div class="card" key=${l} style=${{ cursor: "pointer" }} onClick=${() => nav(k, x)}><div class="mut">${l}</div><div class="stat">${v}</div></div>`)}</div>${
+          isA() &&
+          h`<div class="grid" style=${{ gridTemplateColumns: "repeat(3,1fr)", marginTop: 10 }}>${[
+            ["Total revenue", rev],
+            ["Collected", col],
+            ["Pending", pend, "fees"],
+          ].map(
+            ([l, v, k]) =>
+              h`<div class="card" key=${l} style=${{ cursor: k ? "pointer" : "default" }} onClick=${() => k && nav(k)}><div class="mut">${l}</div><div class="b" style=${{ fontSize: 17 }}>${money(v)}</div></div>`,
+          )}</div><div class="mut" style=${{ margin: "6px 0 0" }}>Revenue and pending are for students who joined in this period. Collected is money received in this period.</div>`
+        }<div class="card" style=${{ cursor: "pointer", marginTop: 10 }} onClick=${() => setSub("list")}><div class="row sp"><span class="b">Long absentees</span><span class="tag" style=${{ color: ab.length ? "var(--bad)" : "var(--ok)" }}>${ab.length}</span></div><div class="mut">${
+          ab.length
+            ? ab
+                .slice(0, 3)
+                .map((s) => s.name)
+                .join(", ") + (ab.length > 3 ? " and more" : "")
+            : "No student has missed 3 classes in a row."
+        }</div></div></div>`;
+      }
+
+      function Prof({ d, up, paid, att, sid, back }) {
+        const [amt, setAmt] = useState(""),
+          [cf, setCf] = useState(null),
+          [ed, setEd] = useState(null),
+          [mv, setMv] = useState(false),
+          s = d.students.find((x) => x.id === sid);
+        if (!s) return null;
+        const b = d.batches.find((x) => x.id === s.batch) || {},
+          dm = d.domains.find((x) => x.id === b.domain),
+          tu = d.tutors.find((x) => x.id === b.tutor),
+          p = paid(s.id),
+          [a, t] = att(s.id),
+          T = dm ? tot(dm) : 0,
+          c = cat(a, t),
+          mc = dm ? dm.modules.filter((m) => s.mods && s.mods[m.id]).length : 0;
+        if (mv)
+          return h`<${ModList} d=${d} up=${up} s=${s} dm=${dm} back=${() => setMv(false)}/>`;
+        return h`<div>${back && h`<${Back} go=${back} l="Back"/>`}
+<div class="card"><h2 style=${{ margin: "0 0 4px" }}>${s.name}</h2><div class="mut">${PN[spg(d, s)]} · ${dm ? dm.name : "No domain"} · ${b.name || "No batch"}</div><div class="mut">Tutor: ${tu ? tu.name : "Not assigned"}</div>
+<div class="mut">${b.type ? (b.type === "weekday" ? "Mon–Fri" : "Sat–Sun") + " · " + (b.slot || "No timing") : ""}</div><div class="mut">Phone: ${s.phone || "—"} · Parent: ${s.parent || "—"}</div>
+<div class="row" style=${{ marginTop: 8 }}>${s.phone && h`<a class="btn alt" href=${"tel:" + s.phone}>Call</a>`}${s.parent && h`<a class="btn" target="_blank" rel="noopener" href=${wa(s.parent, "Hello, this is an update about " + s.name + ".")}>WhatsApp parent</a>`}</div></div>
+<div class="card" style=${{ cursor: "pointer" }} onClick=${() => setMv(true)}><div class="row sp"><span class="b">Course completed</span><span class="mut">Modules ${mc} of ${dm ? dm.modules.length : 0} ›</span></div><div class="mut">${a} of ${T} classes · ${T ? Math.min(100, Math.round((a / T) * 100)) : 0}%</div><div class="bar"><i style=${{ width: (T ? Math.min(100, (a / T) * 100) : 0) + "%" }}></i></div></div>
+<div class="card"><div class="row sp"><span class="b">Attendance</span><span class="tag" style=${{ color: c[1] }}>${c[0]}</span></div><div class="mut">${a} of ${t} marked classes attended${t ? " · " + Math.round((a / t) * 100) + "%" : ""}</div></div>
+${
+  s.comp
+    ? h`<div class="card"><div class="row sp"><span class="b">Course completion</span><span class="tag" style=${{ color: "var(--ok)" }}>Completed</span></div><div class="mut">Completed on ${s.comp.date} · Result: ${s.comp.result}${s.comp.score ? " · Score " + s.comp.score + "%" : ""}</div><div class="mut">Certificate: ${s.comp.cert || "Not issued"} · Placement: ${s.comp.place}${s.comp.company ? " (" + s.comp.company + ")" : ""}</div>${s.comp.notes && h`<div class="mut">${s.comp.notes}</div>`}${
+        isA() &&
+        h`<div class="row" style=${{ marginTop: 8 }}><button class="alt" onClick=${() => setCf({ ...s.comp })}>Edit</button><${Del} label="Reopen course" go=${() =>
+          up((n) => {
+            delete n.students.find((x) => x.id === s.id).comp;
+          })}/></div>`
+      }</div>`
+    : isA() &&
+      !cf &&
+      h`<button style=${{ width: "100%", marginBottom: 10 }} onClick=${() => setCf({ date: today(), result: "Pass", score: "", cert: "", place: "In progress", company: "", notes: "" })}>Mark course completed</button>`
+}
+${
+  cf &&
+  isA() &&
+  h`<div class="card"><div class="b" style=${{ marginBottom: 8 }}>Course completion details</div><div class="mut">Completion date</div><input type="date" max=${today()} value=${cf.date} onChange=${(e) => setCf({ ...cf, date: e.target.value })}/>
+<select value=${cf.result} onChange=${(e) => setCf({ ...cf, result: e.target.value })}>${["Pass", "Merit", "Distinction"].map((x) => h`<option key=${x}>${x}</option>`)}</select>
+<input placeholder="Final score % (optional)" inputMode="numeric" value=${cf.score} onChange=${(e) => setCf({ ...cf, score: e.target.value.replace(/\D/g, "").slice(0, 3) })}/>
+<input placeholder="Certificate number (optional)" value=${cf.cert} onChange=${(e) => setCf({ ...cf, cert: e.target.value })}/>
+<select value=${cf.place} onChange=${(e) => setCf({ ...cf, place: e.target.value })}>${["In progress", "Placed", "Not interested"].map((x) => h`<option key=${x}>${x}</option>`)}</select>
+${cf.place === "Placed" && h`<input placeholder="Company name" value=${cf.company} onChange=${(e) => setCf({ ...cf, company: e.target.value })}/>`}
+<input placeholder="Remarks (optional)" value=${cf.notes} onChange=${(e) => setCf({ ...cf, notes: e.target.value })}/>
+<div class="row"><button disabled=${!cf.date} onClick=${() => {
+    up((n) => {
+      n.students.find((x) => x.id === s.id).comp = { ...cf };
+    });
+    setCf(null);
+  }}>Save</button><button class="alt" onClick=${() => setCf(null)}>Cancel</button></div></div>`
+}
+${
+  isA() &&
+  (ed
+    ? h`<div class="card"><div class="b" style=${{ marginBottom: 8 }}>Edit student</div><input placeholder="Name" value=${ed.name} onChange=${(e) => setEd({ ...ed, name: e.target.value })}/><${Ph} v=${ed.phone} set=${(x) => setEd({ ...ed, phone: x })} ph="Student phone (10 digits)"/><${Ph} v=${ed.parent} set=${(x) => setEd({ ...ed, parent: x })} ph="Parent phone (optional)"/>
+<select value=${ed.batch} onChange=${(e) => setEd({ ...ed, batch: e.target.value })}>${d.batches.filter((x) => x.status === "active" || x.id === ed.batch).map((x) => h`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select><input placeholder="Total fee (₹)" inputMode="numeric" value=${ed.fee} onChange=${(e) => setEd({ ...ed, fee: e.target.value.replace(/\D/g, "") })}/>
+<div class="row"><button disabled=${!(ed.name.trim() && ed.phone.length === 10 && (!ed.parent || ed.parent.length === 10))} onClick=${() => {
+        up((n) => {
+          const x = n.students.find((y) => y.id === s.id);
+          n.users.forEach((u) => {
+            if (u.ref === x.id && u.user === x.phone) u.user = ed.phone;
+          });
+          Object.assign(x, {
+            name: ed.name.trim(),
+            phone: ed.phone,
+            parent: ed.parent,
+            batch: ed.batch,
+            fee: +ed.fee || 0,
+            prog: pg(n.batches.find((b) => b.id === ed.batch) || {}),
+          });
+        });
+        setEd(null);
+      }}>Save</button><button class="alt" onClick=${() => setEd(null)}>Cancel</button></div></div>`
+    : h`<button class="alt" style=${{ width: "100%", marginBottom: 10 }} onClick=${() => setEd({ name: s.name, phone: s.phone, parent: s.parent || "", batch: s.batch, fee: String(s.fee) })}>Edit student</button>`)
+}
+${
+  isA() &&
+  h`<div class="card"><div class="b">Fees</div><div class="mut">${money(p)} paid of ${money(s.fee)} · ${s.fee - p > 0 ? money(s.fee - p) + " due" : "cleared"}</div>
+${
+  isA() &&
+  h`<div class="row" style=${{ marginTop: 8, flexWrap: "nowrap" }}><input style=${{ margin: 0 }} placeholder="Payment amount (₹)" inputMode="numeric" value=${amt} onChange=${(e) => setAmt(e.target.value.replace(/\D/g, ""))}/><button disabled=${!(+amt > 0)} onClick=${() => {
+    up((n) => {
+      n.pays.push({ id: uid(), sid: s.id, amt: +amt, date: today() });
+    });
+    setAmt("");
+  }}>Add</button></div>`
+}</div>`
+}
+<${Del} label="Remove student" go=${() => {
+          up((n) => {
+            n.students = n.students.filter((x) => x.id !== s.id);
+            n.users = n.users.filter((u) => u.ref !== s.id);
+          });
+          back && back();
+        }}/></div>`;
+      }
+
+      function Students({ d, up, vs, att, paid, bn }) {
+        const E = {
+            name: "",
+            phone: "",
+            parent: "",
+            batch: "",
+            fee: "",
+            prog: "COR",
+            paid: "",
+            nd: "",
+            mode: "Cash",
+          },
+          [sf, setSf] = useState("active"),
+          [pf, setPf] = useState("all"),
+          [q, setQ] = useState(""),
+          [sid, setSid] = useState(null),
+          [add, setAdd] = useState(false),
+          [f, setF] = useState(E);
+        if (sid)
+          return h`<${Prof} d=${d} up=${up} paid=${paid} att=${att} sid=${sid} back=${() => setSid(null)}/>`;
+        const ok =
+            f.name.trim() &&
+            f.phone.length === 10 &&
+            (!f.parent || f.parent.length === 10) &&
+            f.batch &&
+            (+f.paid || 0) <= (+f.fee || 0),
+          list = vs.filter(
+            (s) =>
+              s.name.toLowerCase().includes(q.toLowerCase()) &&
+              (sf === "all" || (sf === "done") === !!s.comp) &&
+              (pf === "all" || spg(d, s) === pf),
+          );
+        return h`<div><div class="row sp"><h2>Students (${list.length})</h2><${Add} on=${add} set=${setAdd}/></div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Student name" value=${f.name} onChange=${(e) => setF({ ...f, name: e.target.value })}/><${Ph} v=${f.phone} set=${(v) => setF({ ...f, phone: v })} ph="Student phone (10 digits)"/><${Ph} v=${f.parent} set=${(v) => setF({ ...f, parent: v })} ph="Parent phone (10 digits, optional)"/>
+<${PSel} v=${f.prog} set=${(x) => setF({ ...f, prog: x, batch: "" })}/><select value=${f.batch} onChange=${(e) => setF({ ...f, batch: e.target.value })}><option value="">Choose batch</option>${d.batches.filter((b) => b.status === "active" && pg(b) === f.prog).map((b) => h`<option key=${b.id} value=${b.id}>${b.name}</option>`)}</select>
+<input placeholder="Total course fee (₹)" inputMode="numeric" value=${f.fee} onChange=${(e) => setF({ ...f, fee: e.target.value.replace(/\D/g, "") })}/>
+<input placeholder="Amount paid now (₹)" inputMode="numeric" value=${f.paid} onChange=${(e) => setF({ ...f, paid: e.target.value.replace(/\D/g, "") })}/>
+${+f.paid > 0 && h`<select value=${f.mode} onChange=${(e) => setF({ ...f, mode: e.target.value })}>${PAYM.map((x) => h`<option key=${x}>${x}</option>`)}</select>`}
+${(+f.paid || 0) > (+f.fee || 0) && h`<div class="bad mut" style=${{ marginBottom: 8 }}>Paid amount is more than the course fee</div>`}
+${(+f.fee || 0) - (+f.paid || 0) > 0 && h`<div class="mut">Balance ${money((+f.fee || 0) - (+f.paid || 0))} is pending. Next payment date:</div><input type="date" min=${today()} value=${f.nd} onChange=${(e) => setF({ ...f, nd: e.target.value })}/>`}
+<button disabled=${!ok} onClick=${() => {
+    const id = uid();
+    up((n) => {
+      n.students.push({
+        id,
+        name: f.name.trim(),
+        phone: f.phone,
+        parent: f.parent,
+        batch: f.batch,
+        fee: +f.fee || 0,
+        prog: f.prog,
+        joined: today(),
+        nextDue: (+f.fee || 0) - (+f.paid || 0) > 0 ? f.nd : "",
+      });
+      if (+f.paid > 0)
+        n.pays.push({
+          id: uid(),
+          sid: id,
+          amt: +f.paid,
+          date: today(),
+          mode: f.mode,
+        });
+      if (!n.users.some((u) => u.user === f.phone))
+        n.users.push({
+          id: uid(),
+          role: "student",
+          user: f.phone,
+          pw: "Pass@" + f.phone.slice(-4),
+          ref: id,
+        });
+    });
+    setF(E);
+    setAdd(false);
+  }}>Save student</button></div>`
+}
+<input placeholder="Search by name" value=${q} onChange=${(e) => setQ(e.target.value)}/>
+<${Seg} v=${sf} set=${setSf} o=${[
+          ["active", "Active"],
+          ["done", "Completed"],
+          ["all", "All"],
+        ]}/>
+<${PSel} all=${true} v=${pf} set=${setPf}/>
+${list.length ? list.map((s) => h`<${SRow} key=${s.id} d=${d} s=${s} att=${att} go=${() => setSid(s.id)}/>`) : h`<div class="empty">No students to show.</div>`}</div>`;
+      }
+
+      function Batches({ d, up, vb, vs, att, paid, fl }) {
+        const E = {
+            name: "",
+            prog: "COR",
+            suf: "",
+            domain: "",
+            tutor: "",
+            type: "weekday",
+            slot: "",
+            start: "",
+            days: "",
+          },
+          [bf, setBf] = useState("active"),
+          [bp, setBp] = useState((fl && fl.prog) || "all"),
+          [eb, setEb] = useState(null),
+          [bid, setBid] = useState(null),
+          [sid, setSid] = useState(null),
+          [add, setAdd] = useState(false),
+          [f, setF] = useState(E);
+        if (sid)
+          return h`<${Prof} d=${d} up=${up} paid=${paid} att=${att} sid=${sid} back=${() => setSid(null)}/>`;
+        const dn = (id) =>
+            (d.domains.find((x) => x.id === id) || {}).name || "No domain",
+          tn = (id) =>
+            (d.tutors.find((x) => x.id === id) || {}).name || "No tutor",
+          sch = (b) =>
+            (b.type === "weekday" ? "Mon–Fri" : "Sat–Sun") +
+            " · " +
+            (b.slot || "No timing");
+        const TS = (dm) =>
+            d.tutors
+              .filter((t) => !dm || t.domains.includes(dm))
+              .map(
+                (t) => h`<option key=${t.id} value=${t.id}>${t.name}</option>`,
+              ),
+          b = vb.find((x) => x.id === bid);
+        if (b) {
+          const ss = vs.filter((s) => s.batch === b.id);
+          return h`<div><${Back} go=${() => setBid(null)} l="All batches"/>${
+            isA() &&
+            (eb
+              ? h`<${BForm} d=${d} f=${eb} set=${setEb} label="Save changes" cancel=${() => setEb(null)} save=${() => {
+                  up((n) => {
+                    Object.assign(
+                      n.batches.find((x) => x.id === b.id),
+                      {
+                        ...eb,
+                        name: eb.my ? bname(d, eb, eb.my) : eb.name.trim(),
+                        days: +eb.days,
+                      },
+                    );
+                  });
+                  setEb(null);
+                }}/>`
+              : h`<button class="alt" onClick=${() => setEb({ ...b, days: b.days || "", prog: b.prog || "COR", ...parseB(b) })}>Edit batch</button>`)
+          }
+<h2 style=${{ marginTop: 4 }}>${b.name}</h2><div class="mut">${PN[pg(b)]} · ${dn(b.domain)} · ${tn(b.tutor)}</div><div class="mut">${sch(b)} · Starts ${b.start || "—"} · Due ${dueOf(b) || "—"}</div>
+<div class="row" style=${{ margin: "8px 0" }}><span class="tag" style=${{ color: b.status === "active" ? "var(--ok)" : "var(--mut)" }}>${b.status === "active" ? "Active" : "Completed"}</span>${
+            isA() &&
+            h`<button class="alt" onClick=${() =>
+              up((n) => {
+                const x = n.batches.find((y) => y.id === b.id);
+                x.status = x.status === "active" ? "completed" : "active";
+              })}>${b.status === "active" ? "Mark completed" : "Reopen"}</button>`
+          }</div>
+${
+  isA() &&
+  h`<select value=${b.tutor || ""} onChange=${(e) =>
+    up((n) => {
+      n.batches.find((x) => x.id === b.id).tutor = e.target.value;
+    })}><option value="">No tutor assigned</option>${TS(b.domain)}</select>`
+}
+<h2>Students (${ss.length})</h2>${ss.length ? ss.map((s) => h`<${SRow} key=${s.id} d=${d} s=${s} att=${att} go=${() => setSid(s.id)}/>`) : h`<div class="empty">No students in this batch yet.</div>`}</div>`;
+        }
+        const ok = f.suf && f.domain && f.start && f.slot && f.days,
+          bl = vb.filter(
+            (x) =>
+              (bf === "all" || (bf === "done") === (x.status !== "active")) &&
+              (bp === "all" || pg(x) === bp),
+          );
+        return h`<div><div class="row sp"><h2>Batches (${bl.length})</h2><${Add} on=${add} set=${setAdd}/></div>
+${
+  add &&
+  h`<div class="card"><${PSel} v=${f.prog} set=${(x) => setF({ ...f, prog: x })}/><div class="mut">Batch name (prefix is automatic, enter the last digits)</div><div class="row" style=${{ flexWrap: "nowrap", marginBottom: 8 }}><span class="tag" style=${{ padding: "10px 12px", fontSize: 14, whiteSpace: "nowrap" }}>${pre(d, f)}</span><input style=${{ margin: 0 }} placeholder="003" inputMode="numeric" maxLength=${3} value=${f.suf} onChange=${(e) => setF({ ...f, suf: e.target.value.replace(/\D/g, "").slice(0, 3) })}/></div>
+<select value=${f.domain} onChange=${(e) => setF({ ...f, domain: e.target.value, tutor: "" })}><option value="">Choose domain</option>${d.domains.map((x) => h`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select>
+<select value=${f.tutor} onChange=${(e) => setF({ ...f, tutor: e.target.value })}><option value="">Choose tutor (optional)</option>${TS(f.domain)}</select>
+<div class="mut">Start date</div><input type="date" value=${f.start} onChange=${(e) => setF({ ...f, start: e.target.value })}/>
+<select value=${f.days} onChange=${(e) => setF({ ...f, days: e.target.value })}><option value="">Days to complete the course</option>${DAYS.map((x) => h`<option key=${x} value=${x}>${x} days</option>`)}</select>
+<div class="seg">${[
+    ["weekday", "Weekdays (Mon–Fri)"],
+    ["weekend", "Weekend (Sat–Sun)"],
+  ].map(
+    ([k, l]) =>
+      h`<button key=${k} class=${f.type === k ? "p" : ""} onClick=${() => setF({ ...f, type: k, slot: "" })}>${l}</button>`,
+  )}</div>
+<select value=${f.slot} onChange=${(e) => setF({ ...f, slot: e.target.value })}><option value="">Choose timing</option>${(f.type === "weekday" ? WD : WE).map((x) => h`<option key=${x} value=${x}>${x}</option>`)}</select>
+<button disabled=${!ok} onClick=${() => {
+    up((n) => {
+      n.batches.push({
+        id: uid(),
+        prog: f.prog,
+        domain: f.domain,
+        tutor: f.tutor,
+        type: f.type,
+        slot: f.slot,
+        start: f.start,
+        days: +f.days,
+        name: bname(d, f),
+        status: "active",
+      });
+    });
+    setF(E);
+    setAdd(false);
+  }}>Save batch</button></div>`
+}
+<${Seg} v=${bf} set=${setBf} o=${[
+          ["active", "Active"],
+          ["done", "Completed"],
+          ["all", "All"],
+        ]}/>
+<${PSel} all=${true} v=${bp} set=${setBp}/>
+${bl.length ? bl.map((x) => h`<div class="card" key=${x.id} style=${{ cursor: "pointer" }} onClick=${() => setBid(x.id)}><div class="row sp"><span class="b">${x.name}</span><span class="tag" style=${{ color: x.status === "active" ? "var(--ok)" : "var(--mut)" }}>${x.status === "active" ? "Active" : "Completed"}</span></div><div class="mut">${PN[pg(x)]} · ${dn(x.domain)} · ${tn(x.tutor)}</div><div class="mut">${sch(x)} · ${vs.filter((s) => s.batch === x.id).length} students</div></div>`) : h`<div class="empty">No batches to show.</div>`}</div>`;
+      }
+
+      function Attend({ d, up, vb, vs, att, bn }) {
+        const [b, setB] = useState(null),
+          [dt, setDt] = useState(today()),
+          [hv, setHv] = useState(false),
+          key = dt + "|" + b,
+          rec = d.att[key] || {},
+          ss = vs.filter((s) => s.batch === b);
+        const mark = (sid, v) =>
+          up((n) => {
+            n.att[key] = n.att[key] || {};
+            n.att[key][sid] = v;
+          });
+        if (ROLE === "student") {
+          const s = vs[0];
+          if (!s)
+            return h`<div class="empty">No student profile is linked to this login.</div>`;
+          const [a, t] = att(s.id),
+            c = cat(a, t),
+            log = Object.entries(d.att)
+              .filter(([k, r]) => s.id in r)
+              .map(([k, r]) => [k.split("|")[0], r[s.id]])
+              .sort((x, y) => y[0].localeCompare(x[0]));
+          return h`<div><h2>My attendance</h2><div class="card"><div class="row sp"><span class="b">${bn(s.batch)}</span><span class="tag" style=${{ color: c[1] }}>${c[0]}</span></div><div class="mut">${a} of ${t} classes attended${t ? " · " + Math.round((a / t) * 100) + "%" : ""}</div><div class="bar"><i style=${{ width: (t ? (a / t) * 100 : 0) + "%" }}></i></div></div>${log.length ? log.map(([dt, v]) => h`<div class="card row sp" key=${dt}><span>${dt}</span><span class="tag" style=${{ color: v ? "var(--ok)" : "var(--bad)" }}>${v ? "Present" : "Absent"}</span></div>`) : h`<div class="empty">No attendance marked yet.</div>`}</div>`;
+        }
+        const Days = h`<div class="seg">${[
+          [today(), "Today"],
+          [yday(), "Yesterday"],
+        ].map(
+          ([v, l]) =>
+            h`<button key=${v} class=${dt === v ? "p" : ""} onClick=${() => setDt(v)}>${l} · ${v.slice(8)}/${v.slice(5, 7)}</button>`,
+        )}</div>`;
+        if (isA() && hv)
+          return h`<${AttHist} d=${d} vb=${vb} vs=${vs} back=${() => setHv(false)}/>`;
+        if (!b)
+          return h`<div><div class="row sp"><h2>Attendance</h2>${isA() && h`<button class="alt" onClick=${() => setHv(true)}>History</button>`}</div>${Days}${
+            vb.length
+              ? vb.map((x) => {
+                  const r = d.att[dt + "|" + x.id] || {},
+                    st = vs.filter((s) => s.batch === x.id),
+                    p = st.filter((s) => r[s.id] === true).length,
+                    a = st.filter((s) => r[s.id] === false).length;
+                  return h`<div class="card" key=${x.id} style=${{ cursor: "pointer" }} onClick=${() => setB(x.id)}><div class="row sp"><span class="b">${x.name}</span><span class="mut">${st.length} students</span></div><div class="row" style=${{ marginTop: 6 }}><span class="tag" style=${{ color: "var(--ok)" }}>${p} present</span><span class="tag" style=${{ color: "var(--bad)" }}>${a} absent</span><span class="tag mut">${st.length - p - a} not marked</span></div></div>`;
+                })
+              : h`<div class="empty">No batches to show.</div>`
+          }</div>`;
+        return h`<div><${Back} go=${() => setB(null)} l="All batches"/><h2 style=${{ marginTop: 4 }}>${bn(b)}</h2>${Days}
+${
+  ss.length
+    ? ss.map((s) => {
+        const [a, t] = att(s.id),
+          c = cat(a, t);
+        return h`<div class="card" key=${s.id}><div class="row sp"><div><div class="b">${s.name}</div><div class="mut">${a} of ${t} classes attended${t ? " · " + Math.round((a / t) * 100) + "%" : ""}</div></div><div class="col"><span class="tag" style=${{ color: c[1] }}>${c[0]}</span>${rec[s.id] === false && s.parent && h`<a class="lnk" target="_blank" rel="noopener" href=${wa(s.parent, "Hello, " + s.name + " was absent from the " + bn(b) + " class on " + dt + ".")}>Message parent</a>`}</div></div>
+<div class="seg" style=${{ marginTop: 8, marginBottom: 0 }}><button class=${rec[s.id] === true ? "p" : ""} onClick=${() => mark(s.id, true)}>Present</button><button class=${rec[s.id] === false ? "a" : ""} onClick=${() => mark(s.id, false)}>Absent</button></div></div>`;
+      })
+    : h`<div class="empty">No students in this batch.</div>`
+}</div>`;
+      }
+
+      function AttHist({ d, vb, vs, back }) {
+        const dates = Object.keys(d.att)
+            .map((k) => k.split("|")[0])
+            .sort(),
+          [b, setB] = useState(""),
+          [fa, setFa] = useState(dates[0] || ""),
+          [fb, setFb] = useState(today()),
+          [o, setO] = useState(null);
+        const rec = (s) =>
+          Object.entries(d.att)
+            .filter(([k, x]) => {
+              const [dt, bi] = k.split("|");
+              return bi === s.batch && s.id in x && dt >= fa && dt <= fb;
+            })
+            .map(([k, x]) => [k.split("|")[0], x[s.id]])
+            .sort((x, y) => y[0].localeCompare(x[0]));
+        return h`<div><${Back} go=${back} l="Attendance"/><h2 style=${{ marginTop: 4 }}>Attendance history</h2>
+<select value=${b} onChange=${(e) => setB(e.target.value)}><option value="">All batches</option>${vb.map((x) => h`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select>
+<div class="row" style=${{ flexWrap: "nowrap" }}><input type="date" aria-label="From" value=${fa} onChange=${(e) => setFa(e.target.value)}/><input type="date" aria-label="To" value=${fb} onChange=${(e) => setFb(e.target.value)}/></div>
+${vs
+  .filter((s) => !b || s.batch === b)
+  .map((s) => {
+    const r = rec(s),
+      p = r.filter((x) => x[1]).length;
+    return h`<div class="card" key=${s.id}><div class="row sp" style=${{ cursor: "pointer" }} onClick=${() => setO(o === s.id ? null : s.id)}><div><div class="b">${s.name}</div><div class="mut">${p} present · ${r.length - p} absent${r.length ? " · " + Math.round((p / r.length) * 100) + "%" : ""}</div></div><span class="mut">${o === s.id ? "Hide" : "Days"}</span></div>${o === s.id && h`<div style=${{ marginTop: 8 }}>${r.length ? r.map(([dt, v]) => h`<div class="row sp" key=${dt} style=${{ padding: "4px 0", borderTop: "1px solid var(--line)" }}><span>${dt}</span><span style=${{ color: v ? "var(--ok)" : "var(--bad)" }}>${v ? "Present" : "Absent"}</span></div>`) : h`<div class="mut">No records in this range.</div>`}</div>`}</div>`;
+  })}</div>`;
+      }
+
+      function ModList({ d, up, s, dm, back }) {
+        const can = ROLE === "tutor" || isA(),
+          done = s.mods || {},
+          tog = (m) =>
+            up((n) => {
+              const x = n.students.find((y) => y.id === s.id);
+              x.mods = x.mods || {};
+              if (x.mods[m.id]) delete x.mods[m.id];
+              else x.mods[m.id] = today();
+            });
+        return h`<div><${Back} go=${back} l=${s.name}/><h2 style=${{ marginTop: 4 }}>${dm ? dm.name : "No domain"}</h2><div class="mut" style=${{ marginBottom: 8 }}>${dm ? dm.modules.filter((m) => done[m.id]).length : 0} of ${dm ? dm.modules.length : 0} modules completed</div>
+${
+  dm && dm.modules.length
+    ? dm.modules.map((m) => {
+        const ok = !!done[m.id];
+        return h`<div class="card" key=${m.id}><div class="row sp"><div><div class="b">${m.name}</div><div class="mut">${m.syl.length} topics · ${mt(m)} classes</div>${ok && h`<div class="mut">Completed on ${done[m.id]}</div>`}</div><span class="tag" style=${{ color: ok ? "var(--ok)" : "var(--warn)" }}>${ok ? "Completed" : "Not completed"}</span></div>
+<div class="mut" style=${{ marginTop: 6 }}>${m.syl.map((x) => x.t + " (" + x.n + ")").join(" · ") || "No syllabus yet"}</div>${can && h`<button class=${ok ? "alt" : ""} style=${{ marginTop: 8 }} onClick=${() => tog(m)}>${ok ? "Mark not completed" : "Mark completed"}</button>`}</div>`;
+      })
+    : h`<div class="empty">No modules in this domain yet.</div>`
+}</div>`;
+      }
+
+      const ORG = {
+        n: "Nexila Technologies",
+        t: "Software Training Institute",
+        a: "No: 47, First Floor, Kamaraj Street, West Tambaram, Chennai - 45",
+        p: "+91 980 306 1234",
+        p2: "+91 96 29 173 443",
+        e: "info@nexilatechnologies.com",
+      };
+      const words = (n) => {
+        n = Math.floor(n);
+        if (!n) return "Zero";
+        const a =
+            "_ One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen"
+              .split(" ")
+              .map((x) => (x === "_" ? "" : x)),
+          b = "_ _ Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety"
+            .split(" ")
+            .map((x) => (x === "_" ? "" : x)),
+          t = (x) =>
+            x < 20
+              ? a[x]
+              : b[Math.floor(x / 10)] + (x % 10 ? " " + a[x % 10] : ""),
+          h3 = (x) =>
+            (x > 99
+              ? a[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " : "")
+              : "") + (x % 100 ? t(x % 100) : "");
+        let o = "";
+        [
+          [1e7, "Crore"],
+          [1e5, "Lakh"],
+          [1e3, "Thousand"],
+        ].forEach(([v, l]) => {
+          if (n >= v) {
+            o += h3(Math.floor(n / v)) + " " + l + " ";
+            n %= v;
+          }
+        });
+        return (o + (n ? h3(n) : "")).trim();
+      };
+      const rno = (x) =>
+        "NXL-" +
+        x.date.replace(/-/g, "").slice(2) +
+        "-" +
+        x.id.slice(0, 4).toUpperCase();
+      const rcalc = (d, s, x) => {
+        const L = d.pays.filter((y) => y.sid === s.id),
+          i = L.findIndex((y) => y.id === x.id),
+          pt = L.slice(0, i + 1).reduce((a, y) => a + y.amt, 0);
+        return [pt, Math.max(0, s.fee - pt)];
+      };
+      const rtext = (d, s, x) => {
+        const [pt, du] = rcalc(d, s, x);
+        return (
+          "Nexila Technologies - Fee receipt " +
+          rno(x) +
+          "\nStudent: " +
+          s.name +
+          "\nAmount received: " +
+          money(x.amt) +
+          " on " +
+          x.date +
+          "\nPaid till now: " +
+          money(pt) +
+          "\nBalance: " +
+          money(du) +
+          (du > 0 && s.nextDue ? "\nNext payment date: " + s.nextDue : "")
+        );
+      };
+      function mkReceipt(d, s, x) {
+        const { jsPDF } = window.jspdf,
+          doc = new jsPDF({ unit: "mm", format: "a4" }),
+          b = d.batches.find((y) => y.id === s.batch) || {},
+          dm = d.domains.find((y) => y.id === b.domain),
+          [pt, du] = rcalc(d, s, x),
+          R = (n) => "Rs. " + (+n || 0).toLocaleString("en-IN");
+        doc.setFillColor(60, 108, 222);
+        doc.rect(0, 0, 210, 7, "F");
+        doc.setFillColor(252, 90, 0);
+        doc.rect(0, 0, 42, 7, "F");
+        doc.addImage(LOGO, "PNG", 14, 16, 64, (64 * 80) / 420);
+        doc.setTextColor(54, 84, 144);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.text("PAYMENT RECEIPT", 196, 24, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.setTextColor(90, 102, 133);
+        doc.text("Receipt no: " + rno(x), 196, 31, { align: "right" });
+        doc.text("Date: " + x.date, 196, 37, { align: "right" });
+        doc.text(ORG.a, 14, 38);
+        doc.text(ORG.p + " | " + ORG.p2 + " | " + ORG.e, 14, 43);
+        doc.setDrawColor(60, 108, 222);
+        doc.setLineWidth(0.6);
+        doc.line(14, 48, 196, 48);
+        const rows = [
+          ["Student name", s.name],
+          ["Student phone", s.phone],
+          ["Program type", PN[spg(d, s)] || "-"],
+          ["Domain / course", dm ? dm.name : "-"],
+          ["Batch", b.name || "-"],
+          ["Payment mode", x.mode || "-"],
+          ["Course fee", R(s.fee)],
+          ["Paid till this receipt", R(pt)],
+          ["Balance due", R(du)],
+          ["Next payment date", du > 0 ? s.nextDue || "Not set" : "-"],
+        ];
+        let y = 58;
+        doc.setFontSize(11);
+        rows.forEach(([k, v]) => {
+          doc.setFont("helvetica", "normal");
+          doc.setTextColor(90, 102, 133);
+          doc.text(k, 14, y);
+          doc.setFont("helvetica", "bold");
+          doc.setTextColor(20, 33, 61);
+          doc.text(String(v), 80, y);
+          y += 9;
+        });
+        doc.setFillColor(232, 239, 252);
+        doc.roundedRect(14, y + 2, 182, 24, 2, 2, "F");
+        doc.setTextColor(54, 84, 144);
+        doc.setFontSize(11);
+        doc.text("Amount received", 20, y + 11);
+        doc.setFontSize(18);
+        doc.text(R(x.amt), 190, y + 12, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(90, 102, 133);
+        doc.text("Rupees " + words(x.amt) + " only", 20, y + 20);
+        y += 40;
+        doc.text(
+          "This is a computer-generated receipt and does not need a signature.",
+          14,
+          y,
+        );
+        doc.text("Thank you for choosing " + ORG.n + ".", 14, y + 6);
+        return doc.output("arraybuffer");
+      }
+      async function saveFile(name, data, say) {
+        let u = null;
+        try {
+          u =
+            window.claude && window.claude.use
+              ? await window.claude.use("downloads")
+              : null;
+        } catch (e) {}
+        if (u) {
+          try {
+            await u.save({ filename: name, data: data.slice(0) });
+            say("Saved.");
+            return;
+          } catch (e) {
+            if (e && e.code === "declined") {
+              say("Download cancelled.");
+              return;
+            }
+            if (e && e.code === "rate_limited") {
+              say("Please wait a moment and try again.");
+              return;
+            }
+          }
+        }
+        try {
+          const url = URL.createObjectURL(
+              new Blob([data], {
+                type: name.endsWith(".pdf")
+                  ? "application/pdf"
+                  : "application/octet-stream",
+              }),
+            ),
+            a = document.createElement("a");
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          say(
+            "Download started. If nothing downloads, open this page from claude.ai and try again.",
+          );
+        } catch (e) {
+          say(
+            "This view cannot save files. Open the page from claude.ai and try again.",
+          );
+        }
+      }
+      async function dlRcpt(d, s, x, say) {
+        try {
+          await saveFile("Receipt-" + rno(x) + ".pdf", mkReceipt(d, s, x), say);
+        } catch (e) {
+          say(
+            "Could not create the receipt: " +
+              ((e && e.message) || "unknown error"),
+          );
+        }
+      }
+      async function shRcpt(d, s, x, say) {
+        try {
+          const f = new File(
+            [mkReceipt(d, s, x)],
+            "Receipt-" + rno(x) + ".pdf",
+            { type: "application/pdf" },
+          );
+          if (navigator.canShare && navigator.canShare({ files: [f] })) {
+            await navigator.share({
+              files: [f],
+              title: "Fee receipt",
+              text: rtext(d, s, x),
+            });
+            say("Shared.");
+          } else
+            say(
+              "File sharing is not supported here. Download the PDF and send it, or use the WhatsApp message.",
+            );
+        } catch (e) {
+          say(
+            e && e.name === "AbortError"
+              ? ""
+              : "Sharing is blocked in this view. Download the PDF and send it, or use the WhatsApp message.",
+          );
+        }
+      }
+      const RBtn = ({ d, s, x }) => {
+        const [m, setM] = useState("");
+        return h`<div><div class="row"><button class="alt" onClick=${() => dlRcpt(d, s, x, setM)}>Download PDF</button>${isA() && h`<button class="alt" onClick=${() => shRcpt(d, s, x, setM)}>Share</button><a class="btn alt" target="_blank" rel="noopener" href=${wa(s.phone, rtext(d, s, x))}>WhatsApp</a>`}</div>${m && h`<div class="mut" style=${{ marginTop: 6 }}>${m}</div>`}</div>`;
+      };
+      const PSel = ({ v, set, all }) =>
+        h`<select value=${v} onChange=${(e) => set(e.target.value)}>${all && h`<option value="all">All program types</option>`}${PROGS.map(([k, l]) => h`<option key=${k} value=${k}>${l}</option>`)}</select>`;
+
+      function MyFees({ d, vs, paid, bn }) {
+        const s = vs[0];
+        if (!s)
+          return h`<div class="empty">No student profile is linked to this login.</div>`;
+        const p = paid(s.id),
+          du = s.fee - p,
+          late = du > 0 && s.nextDue && s.nextDue < today(),
+          ph = d.pays
+            .filter((x) => x.sid === s.id)
+            .sort((a, b) => b.date.localeCompare(a.date));
+        return h`<div><h2>My fees</h2><div class="card"><div class="row sp"><span class="b">${bn(s.batch)}</span><span class="tag" style=${{ color: du > 0 ? "var(--bad)" : "var(--ok)" }}>${du > 0 ? money(du) + " due" : "Cleared"}</span></div><div class="mut">Course fee ${money(s.fee)} · Paid ${money(p)}</div>${du > 0 && h`<div class="mut" style=${{ color: late ? "var(--bad)" : "var(--mut)" }}>Next payment date: ${s.nextDue || "not set"}${late ? " · overdue" : ""}</div>`}</div>
+<h2>Payments</h2>${ph.length ? ph.map((x) => h`<div class="card" key=${x.id}><div class="row sp"><span class="b">${money(x.amt)}</span><span class="mut">${x.date}${x.mode ? " · " + x.mode : ""}</span></div><div class="mut" style=${{ marginBottom: 8 }}>Receipt ${rno(x)}</div><${RBtn} d=${d} s=${s} x=${x}/></div>`) : h`<div class="empty">No payments recorded yet.</div>`}</div>`;
+      }
+
+      function Progs({ d, up, nav }) {
+        const [add, setAdd] = useState(false),
+          [f, setF] = useState({ name: "", code: "" }),
+          [ed, setEd] = useState(null),
+          dup = d.progs.some((p) => p.code === f.code);
+        return h`<div><div class="row sp"><h2>Program types (${d.progs.length})</h2><${Add} on=${add} set=${setAdd}/></div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Program name, for example Workshop" value=${f.name} onChange=${(e) => setF({ ...f, name: e.target.value })}/><input placeholder="Code, 2 to 5 letters (used in batch names)" maxLength=${5} value=${f.code} onChange=${(
+    e,
+  ) =>
+    setF({
+      ...f,
+      code: e.target.value
+        .replace(/[^A-Za-z0-9]/g, "")
+        .slice(0, 5)
+        .toUpperCase(),
+    })}/>${dup && h`<div class="bad mut" style=${{ marginBottom: 8 }}>This code is already used</div>`}<button disabled=${!(f.name.trim() && f.code.length >= 2 && !dup)} onClick=${() => {
+    up((n) => {
+      n.progs.push({ code: f.code, name: f.name.trim() });
+    });
+    setF({ name: "", code: "" });
+    setAdd(false);
+  }}>Save program type</button></div>`
+}
+${d.progs.map((p) => {
+  const b = d.batches.filter((x) => pg(x) === p.code).length,
+    s = d.students.filter((x) => spg(d, x) === p.code).length;
+  return h`<div class="card" key=${p.code}>${
+    ed && ed.code === p.code
+      ? h`<input value=${ed.name} onChange=${(e) => setEd({ ...ed, name: e.target.value })}/><div class="row"><button disabled=${!ed.name.trim()} onClick=${() => {
+          up((n) => {
+            n.progs.find((x) => x.code === p.code).name = ed.name.trim();
+          });
+          setEd(null);
+        }}>Save</button><button class="alt" onClick=${() => setEd(null)}>Cancel</button></div>`
+      : h`<div class="row sp" style=${{ cursor: "pointer" }} onClick=${() => nav("batches", { prog: p.code })}><div><div class="b">${p.name}</div><div class="mut">Code ${p.code} · ${b} batches · ${s} students</div></div><span class="mut">›</span></div>${
+          isA() &&
+          h`<div class="row" style=${{ marginTop: 6 }}><button class="alt" onClick=${() => setEd({ code: p.code, name: p.name })}>Edit</button>${
+            !b &&
+            !s &&
+            h`<${Del} label="Delete" go=${() =>
+              up((n) => {
+                n.progs = n.progs.filter((x) => x.code !== p.code);
+              })}/>`
+          }</div>`
+        }`
+  }</div>`;
+})}</div>`;
+      }
+
+      const RANGES = [
+        ["today", "Today"],
+        ["yday", "Yesterday"],
+        ["week", "This week"],
+        ["lweek", "Last week"],
+        ["month", "This month"],
+        ["lmonth", "Last month"],
+        ["year", "This year"],
+        ["lyear", "Last year"],
+        ["custom", "Custom range"],
+      ];
+      const RSel = ({ v, set, all }) =>
+        h`<select aria-label="Date filter" style=${{ width: "auto", margin: 0, minHeight: 40 }} value=${v} onChange=${(e) => set(e.target.value)}>${(all ? [["all", "All dates"], ...RANGES] : RANGES).map(([k, l]) => h`<option key=${k} value=${k}>${l}</option>`)}</select>`;
+      const Bars = ({ rows, fmt }) => {
+        const mx = Math.max(1, ...rows.map((x) => x[1]));
+        return rows.length
+          ? h`<div>${rows.map(([l, v]) => h`<div key=${l} style=${{ margin: "6px 0" }}><div class="row sp mut"><span>${l}</span><span>${fmt ? fmt(v) : v}</span></div><div class="bar" style=${{ marginTop: 3 }}><i style=${{ width: (v / mx) * 100 + "%" }}></i></div></div>`)}</div>`
+          : h`<div class="mut">No data yet.</div>`;
+      };
+      const Trend = ({ rows }) => {
+        const mx = Math.max(1, ...rows.map((x) => x[1])),
+          sh = (v) =>
+            v >= 1e5
+              ? (v / 1e5).toFixed(1) + "L"
+              : v >= 1e3
+                ? Math.round(v / 1e3) + "k"
+                : v;
+        return h`<div class="row" style=${{ alignItems: "flex-end", flexWrap: "nowrap", gap: 6, height: 120 }}>${rows.map(([l, v]) => h`<div key=${l} style=${{ flex: 1, textAlign: "center" }}><div class="mut" style=${{ fontSize: 10 }}>${sh(v)}</div><div style=${{ height: Math.max(3, (v / mx) * 80), background: "var(--pri)", borderRadius: 4 }}></div><div class="mut" style=${{ fontSize: 11, marginTop: 4 }}>${l}</div></div>`)}</div>`;
+      };
+
+      function Collect({ d, bn }) {
+        const [k, setK] = useState("today"),
+          [a, setA] = useState(""),
+          [b, setB] = useState(""),
+          r = rng(k, a, b),
+          L = d.pays.filter((x) => x.date >= r[0] && x.date <= r[1]),
+          days = [...new Set(L.map((x) => x.date))].sort().reverse(),
+          st = (id) => d.students.find((s) => s.id === id) || {};
+        return h`<div><div class="row sp"><span class="b">Payments collected</span><${RSel} v=${k} set=${setK}/></div>
+${k === "custom" && h`<div class="row" style=${{ flexWrap: "nowrap", marginTop: 8 }}><input type="date" aria-label="From" value=${a} onChange=${(e) => setA(e.target.value)}/><input type="date" aria-label="To" value=${b} onChange=${(e) => setB(e.target.value)}/></div>`}
+<div class="grid" style=${{ margin: "10px 0" }}><div class="card"><div class="mut">Collected</div><div class="stat" style=${{ fontSize: 22 }}>${money(L.reduce((s, x) => s + x.amt, 0))}</div></div><div class="card"><div class="mut">Payments</div><div class="stat">${L.length}</div></div></div>
+${
+  days.length
+    ? days.map((dt) => {
+        const R = L.filter((x) => x.date === dt);
+        return h`<div class="card" key=${dt}><div class="row sp"><span class="b">${dt}</span><span class="b">${money(R.reduce((s, x) => s + x.amt, 0))}</span></div>${R.map((x) => h`<div class="row sp" key=${x.id} style=${{ padding: "6px 0", borderTop: "1px solid var(--line)" }}><div><div>${st(x.sid).name || "Removed student"}</div><div class="mut">${bn(st(x.sid).batch)} · ${x.mode || "-"}</div></div><span class="b">${money(x.amt)}</span></div>`)}</div>`;
+      })
+    : h`<div class="empty">No payments collected in this period.</div>`
+}</div>`;
+      }
+
+      function StuHome({ d, vs, att, bn }) {
+        const s = vs[0];
+        if (!s)
+          return h`<div class="empty">No student profile is linked to this login.</div>`;
+        const b = d.batches.find((x) => x.id === s.batch) || {},
+          dm = d.domains.find((x) => x.id === b.domain),
+          T = dm ? tot(dm) : 0,
+          a = att(s.id)[0],
+          pc = T ? Math.min(100, Math.round((a / T) * 100)) : 0;
+        return h`<div><h2>Overview</h2><div class="card"><div class="b">${s.name}</div><div class="mut">${dm ? dm.name : "No domain"} · ${bn(s.batch)}</div></div>
+<div class="grid">${[
+          ["Program type", PN[spg(d, s)] || "-"],
+          ["Number of classes", T],
+          ["Classes attended", a],
+          ["Pending classes", Math.max(0, T - a)],
+        ].map(
+          ([l, v]) =>
+            h`<div class="card" key=${l}><div class="mut">${l}</div><div class="stat" style=${{ fontSize: typeof v === "string" ? 18 : 26 }}>${v}</div></div>`,
+        )}</div>
+<div class="card" style=${{ marginTop: 10 }}><div class="row sp"><span class="b">Course progress</span><span class="mut">${pc}%</span></div><div class="bar"><i style=${{ width: pc + "%" }}></i></div></div></div>`;
+      }
+
+      function Dash({ d, paid }) {
+        const [rf, setRf] = useState("month"),
+          [ca, setCa] = useState(""),
+          [cb, setCb] = useState(""),
+          r = rng(rf, ca, cb),
+          inR = (x) => !r || (x >= r[0] && x <= r[1]),
+          td = today();
+        const jn = (s) =>
+            s.joined ||
+            (d.batches.find((b) => b.id === s.batch) || {}).start ||
+            "",
+          bOf = (s) => d.batches.find((b) => b.id === s.batch) || {},
+          dnm = (s) =>
+            (d.domains.find((x) => x.id === bOf(s).domain) || {}).name ||
+            "No domain";
+        const M = (rg) => {
+          const i = (x) => !rg || (x >= rg[0] && x <= rg[1]),
+            S = d.students.filter((s) => i(jn(s)));
+          let p = 0,
+            t = 0;
+          Object.entries(d.att).forEach(([k, rc]) => {
+            if (i(k.split("|")[0]))
+              Object.values(rc).forEach((v) => {
+                t++;
+                if (v) p++;
+              });
+          });
+          return {
+            col: d.pays.filter((x) => i(x.date)).reduce((a, x) => a + x.amt, 0),
+            rev: S.reduce((a, s) => a + s.fee, 0),
+            nw: S.length,
+            ar: t ? Math.round((p / t) * 100) : null,
+            cm: d.students.filter((s) => s.comp && i(s.comp.date)).length,
+          };
+        };
+        const K = M(r),
+          S = d.students.filter((s) => inR(jn(s))),
+          paidS = S.reduce((a, s) => a + Math.min(s.fee, paid(s.id)), 0),
+          pend = K.rev - paidS,
+          rate = K.rev ? Math.round((paidS / K.rev) * 100) : 0;
+        const act = d.students.filter((s) => !s.comp),
+          done = d.students.length - act.length,
+          placed = d.students.filter(
+            (s) => s.comp && s.comp.place === "Placed",
+          ).length;
+        const cnt = (arr, f) => {
+            const o = {};
+            arr.forEach((x) => {
+              const k = f(x);
+              o[k] = (o[k] || 0) + 1;
+            });
+            return Object.entries(o).sort((a, b) => b[1] - a[1]);
+          },
+          sum = (arr, f, g) => {
+            const o = {};
+            arr.forEach((x) => {
+              const k = f(x);
+              o[k] = (o[k] || 0) + g(x);
+            });
+            return Object.entries(o).sort((a, b) => b[1] - a[1]);
+          };
+        const byProg = cnt(d.students, (s) => PN[spg(d, s)] || "Other"),
+          byDom = cnt(act, dnm),
+          revDom = sum(S, dnm, (s) => s.fee),
+          revProg = sum(
+            S,
+            (s) => PN[spg(d, s)] || "Other",
+            (s) => s.fee,
+          ),
+          mode = sum(
+            d.pays.filter((x) => inR(x.date)),
+            (x) => x.mode || "Not recorded",
+            (x) => x.amt,
+          );
+        const bal = (s) => s.fee - paid(s.id),
+          od = d.students.filter(
+            (s) => bal(s) > 0 && s.nextDue && s.nextDue < td,
+          ),
+          odAmt = od.reduce((a, s) => a + bal(s), 0),
+          noDue = d.students.filter((s) => bal(s) > 0 && !s.nextDue).length,
+          wk = d.students
+            .filter(
+              (s) =>
+                bal(s) > 0 &&
+                s.nextDue &&
+                s.nextDue >= td &&
+                s.nextDue <= addD(td, 7),
+            )
+            .reduce((a, s) => a + bal(s), 0);
+        const trend = [5, 4, 3, 2, 1, 0].map((i) => {
+          const n = new Date(),
+            a = new Date(n.getFullYear(), n.getMonth() - i, 1),
+            b = new Date(n.getFullYear(), n.getMonth() - i + 1, 0),
+            f = (x) =>
+              new Date(x - x.getTimezoneOffset() * 6e4)
+                .toISOString()
+                .slice(0, 10),
+            lo = f(a),
+            hi = f(b);
+          return [
+            MON[a.getMonth()],
+            d.pays
+              .filter((x) => x.date >= lo && x.date <= hi)
+              .reduce((s, x) => s + x.amt, 0),
+          ];
+        });
+        const bRate = d.batches
+          .filter((b) => b.status === "active")
+          .map((b) => {
+            let p = 0,
+              t = 0;
+            Object.entries(d.att).forEach(([k, rc]) => {
+              const [dt, bi] = k.split("|");
+              if (bi === b.id && inR(dt))
+                Object.values(rc).forEach((v) => {
+                  t++;
+                  if (v) p++;
+                });
+            });
+            return [b.name, t ? Math.round((p / t) * 100) : null];
+          })
+          .filter((x) => x[1] !== null)
+          .sort((a, b) => a[1] - b[1]);
+        const lng = act.filter((s) => streak(d, s.id) >= 3).length,
+          lateB = d.batches.filter(
+            (b) => b.status === "active" && dueOf(b) && dueOf(b) < td,
+          ).length,
+          ab = d.batches.filter((b) => b.status === "active").length,
+          tl = d.tutors
+            .map((t) => [
+              t.name,
+              act.filter((s) => bOf(s).tutor === t.id).length,
+            ])
+            .sort((a, b) => b[1] - a[1]);
+        const cmp = [
+            ["This month", M(rng("month")), "Last month", M(rng("lmonth"))],
+            ["This year", M(rng("year")), "Last year", M(rng("lyear"))],
+          ],
+          c0 = cmp[0];
+        const CM = [
+            ["Fees collected", "col", money],
+            ["Revenue booked", "rev", money],
+            ["New students", "nw", (x) => x],
+            ["Attendance rate", "ar", (x) => (x == null ? "-" : x + "%")],
+            ["Courses completed", "cm", (x) => x],
+          ],
+          dl = (a, b) =>
+            !b || a == null
+              ? "-"
+              : (a >= b ? "▲ " : "▼ ") +
+                Math.abs(Math.round(((a - b) / b) * 100)) +
+                "%";
+        const tip = [];
+        if (od.length)
+          tip.push(
+            od.length +
+              " students have overdue fees worth " +
+              money(odAmt) +
+              ". Follow up first from the Fees pending list.",
+          );
+        if (noDue)
+          tip.push(
+            noDue +
+              " students with pending fees have no next payment date, so nobody is following them up.",
+          );
+        if (K.rev && rate < 70)
+          tip.push(
+            "Only " +
+              rate +
+              "% of the fees billed in this period have been collected.",
+          );
+        if (bRate[0] && bRate[0][1] < 75)
+          tip.push(
+            "Batch " +
+              bRate[0][0] +
+              " has the lowest attendance (" +
+              bRate[0][1] +
+              "%). Check with its tutor.",
+          );
+        if (lng)
+          tip.push(
+            lng +
+              " active students missed their last 3 or more classes in a row. Call them before they drop out.",
+          );
+        if (lateB)
+          tip.push(
+            lateB + " active batches are past their planned completion date.",
+          );
+        if (revDom[0] && K.rev)
+          tip.push(
+            revDom[0][0] +
+              " brings the most revenue (" +
+              Math.round((revDom[0][1] / K.rev) * 100) +
+              "% of revenue in this period).",
+          );
+        if (byProg.length > 1 && byProg[0][1] / d.students.length > 0.7)
+          tip.push(
+            Math.round((byProg[0][1] / d.students.length) * 100) +
+              "% of students are in one program type (" +
+              byProg[0][0] +
+              "). Consider growing the others.",
+          );
+        if (done >= 5 && placed / done < 0.5)
+          tip.push(
+            "Only " +
+              Math.round((placed / done) * 100) +
+              "% of completed students are placed.",
+          );
+        if (c0[3].col && c0[1].col < c0[3].col * 0.9)
+          tip.push(
+            "Fee collection this month is more than 10% below last month.",
+          );
+        if (!tip.length)
+          tip.push(
+            "No major risks found. Keep following the pending fee list.",
+          );
+        const Sec = (t) => h`<h2>${t}</h2>`,
+          sm = { fontSize: 19 };
+        return h`<div><div class="row sp"><h2>Dashboard</h2><${RSel} all=${true} v=${rf} set=${setRf}/></div>
+${rf === "custom" && h`<div class="row" style=${{ flexWrap: "nowrap", marginTop: 8 }}><input type="date" aria-label="From" value=${ca} onChange=${(e) => setCa(e.target.value)}/><input type="date" aria-label="To" value=${cb} onChange=${(e) => setCb(e.target.value)}/></div>`}
+<div class="grid">${[
+          ["Revenue booked", money(K.rev)],
+          ["Fees collected", money(K.col)],
+          ["Pending (this period)", money(pend)],
+          ["Collection rate", rate + "%"],
+          ["New students", K.nw],
+          ["Active students", act.length],
+          ["Courses completed", K.cm],
+          ["Placed", placed + " of " + done],
+        ].map(
+          ([l, v]) =>
+            h`<div class="card" key=${l}><div class="mut">${l}</div><div class="b" style=${sm}>${v}</div></div>`,
+        )}</div>
+<div class="mut" style=${{ margin: "6px 0 0" }}>Revenue, pending and new students count students who joined in this period. Fees collected is money received in this period.</div>
+${Sec("Focus areas")}<div class="card">${tip.map((x, i) => h`<div key=${i} style=${{ padding: "6px 0", borderTop: i ? "1px solid var(--line)" : "none" }}>${x}</div>`)}</div>
+${Sec("Compare periods")}${cmp.map(([n1, a, n2, b]) => h`<div class="card" key=${n1}><div class="mut" style=${{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr .8fr", gap: 6 }}><span></span><span>${n1}</span><span>${n2}</span><span>Change</span></div>${CM.map(([l, k, f]) => h`<div key=${l} style=${{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr .8fr", gap: 6, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 14 }}><span class="mut">${l}</span><span class="b">${f(a[k])}</span><span class="mut">${f(b[k])}</span><span style=${{ color: (a[k] || 0) >= (b[k] || 0) ? "var(--ok)" : "var(--bad)" }}>${dl(a[k], b[k])}</span></div>`)}</div>`)}
+${Sec("Students administration")}<div class="card"><div class="mut">${d.students.length} students · ${act.length} active · ${done} completed · ${lng} long absentees</div><div class="mut">${ab} active batches · ${d.batches.length - ab} completed · ${lateB} past planned end date</div>
+<div class="b" style=${{ marginTop: 10 }}>Students by program type</div><${Bars} rows=${byProg}/><div class="b" style=${{ marginTop: 10 }}>Active students by domain</div><${Bars} rows=${byDom}/></div>
+${Sec("Fees collected")}<div class="card"><div class="b" style=${{ marginBottom: 8 }}>Last 6 months</div><${Trend} rows=${trend}/><div class="b" style=${{ margin: "12px 0 0" }}>By payment mode (this period)</div><${Bars} rows=${mode} fmt=${money}/></div>
+<div class="grid" style=${{ gridTemplateColumns: "repeat(3,1fr)" }}>${[
+          ["Overdue", money(odAmt) + " (" + od.length + ")"],
+          ["Due in 7 days", money(wk)],
+          ["No due date", noDue],
+        ].map(
+          ([l, v]) =>
+            h`<div class="card" key=${l}><div class="mut">${l}</div><div class="b" style=${{ fontSize: 15 }}>${v}</div></div>`,
+        )}</div>
+${Sec("Revenue")}<div class="card"><div class="mut">Average fee per new student: ${K.nw ? money(Math.round(K.rev / K.nw)) : "-"}</div><div class="b" style=${{ marginTop: 10 }}>By domain</div><${Bars} rows=${revDom} fmt=${money}/><div class="b" style=${{ marginTop: 10 }}>By program type</div><${Bars} rows=${revProg} fmt=${money}/></div>
+${Sec("Operations")}<div class="card"><div class="b">Attendance by batch (lowest first)</div><${Bars} rows=${bRate.slice(0, 6)} fmt=${(x) => x + "%"}/><div class="b" style=${{ marginTop: 10 }}>Active students per tutor</div><${Bars} rows=${tl}/><div class="mut" style=${{ marginTop: 10 }}>Placement: ${placed} of ${done} completed students placed.</div></div></div>`;
+      }
+
+      function Domains({ d, up, vd, user }) {
+        const isA = () => ROLE !== "student",
+          Add = ({ on, set }) =>
+            isA() &&
+            h`<button class=${on ? "alt" : ""} onClick=${() => set(!on)}>${on ? "Close" : "Add"}</button>`;
+        const [di, setDi] = useState(null),
+          [mi, setMi] = useState(null),
+          [ed, setEd] = useState(null),
+          [add, setAdd] = useState(false),
+          [f, setF] = useState({ a: "", n: "" });
+        const dm = d.domains.find((x) => x.id === di),
+          md = dm && dm.modules.find((x) => x.id === mi),
+          go = (a, b) => {
+            setDi(a);
+            setMi(b);
+            setEd(null);
+            setAdd(false);
+            setF({ a: "", n: "" });
+          };
+        const edit = (fn) =>
+          up((n) => {
+            fn(n.domains.find((x) => x.id === di));
+          });
+        const EN = (l) =>
+          ed &&
+          ed.k === l &&
+          h`<div class="card"><input value=${ed.a} onChange=${(e) => setEd({ ...ed, a: e.target.value })}/>${l === "dom" && h`<input placeholder="Short code, up to 5 letters" maxLength=${5} value=${ed.n || ""} onChange=${(e) => setEd({ ...ed, n: e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 5) })}/>`}<div class="row"><button disabled=${!ed.a.trim()} onClick=${() => {
+            edit((x) => {
+              if (l === "dom") {
+                x.name = ed.a.trim();
+                x.code = (ed.n || "").toUpperCase();
+              } else x.modules.find((m) => m.id === mi).name = ed.a.trim();
+            });
+            setEd(null);
+          }}>Save</button><button class="alt" onClick=${() => setEd(null)}>Cancel</button></div></div>`;
+        if (md)
+          return h`<div><${Back} go=${() => go(di, null)} l=${dm.name}/><div class="row sp"><h2>${md.name}</h2><div class="row">${isA() && h`<button class="alt" onClick=${() => setEd({ k: "mod", a: md.name })}>Edit</button>`}<${Add} on=${add} set=${setAdd}/></div></div>${EN("mod")}<div class="mut" style=${{ marginBottom: 8 }}>${mt(md)} classes in this module</div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Syllabus topic" value=${f.a} onChange=${(e) => setF({ ...f, a: e.target.value })}/><input placeholder="Number of classes required" inputMode="numeric" value=${f.n} onChange=${(e) => setF({ ...f, n: e.target.value.replace(/\D/g, "") })}/>
+<button disabled=${!(f.a.trim() && +f.n > 0)} onClick=${() => {
+    edit((x) => {
+      x.modules.find((m) => m.id === mi).syl.push(S(f.a.trim(), +f.n));
+    });
+    setF({ a: "", n: "" });
+    setAdd(false);
+  }}>Save syllabus</button></div>`
+}
+${
+  md.syl.length
+    ? md.syl.map((s) =>
+        ed && ed.k === "syl" && ed.id === s.id
+          ? h`<div class="card" key=${s.id}><input value=${ed.a} onChange=${(e) => setEd({ ...ed, a: e.target.value })}/><input inputMode="numeric" value=${ed.n} onChange=${(e) => setEd({ ...ed, n: e.target.value.replace(/\D/g, "") })}/><div class="row"><button disabled=${!(ed.a.trim() && +ed.n > 0)} onClick=${() => {
+              edit((x) => {
+                const y = x.modules
+                  .find((m) => m.id === mi)
+                  .syl.find((z) => z.id === s.id);
+                y.t = ed.a.trim();
+                y.n = +ed.n;
+              });
+              setEd(null);
+            }}>Save</button><button class="alt" onClick=${() => setEd(null)}>Cancel</button></div></div>`
+          : h`<div class="card row sp" key=${s.id}><span class="b">${s.t}</span><span class="row"><span class="mut">${s.n} classes</span>${isA() && h`<button class="lnk" onClick=${() => setEd({ k: "syl", id: s.id, a: s.t, n: String(s.n) })}>Edit</button>`}</span></div>`,
+      )
+    : h`<div class="empty">No syllabus yet.</div>`
+}</div>`;
+        if (dm)
+          return h`<div><${Back} go=${() => go(null, null)} l="All domains"/><div class="row sp"><h2>${dm.name}</h2><div class="row">${isA() && h`<button class="alt" onClick=${() => setEd({ k: "dom", a: dm.name, n: dm.code || "" })}>Edit</button>`}<${Add} on=${add} set=${setAdd}/></div></div>${EN("dom")}<div class="mut" style=${{ marginBottom: 8 }}>${tot(dm)} classes in total</div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Module name" value=${f.a} onChange=${(e) => setF({ ...f, a: e.target.value })}/><button disabled=${!f.a.trim()} onClick=${() => {
+    edit((x) => {
+      x.modules.push({ id: uid(), name: f.a.trim(), syl: [] });
+    });
+    setF({ a: "", n: "" });
+    setAdd(false);
+  }}>Save module</button></div>`
+}
+${dm.modules.length ? dm.modules.map((m) => h`<div class="card" key=${m.id} style=${{ cursor: "pointer" }} onClick=${() => go(di, m.id)}><div class="row sp"><span class="b">${m.name}</span><span class="mut">${mt(m)} classes</span></div><div class="mut">${m.syl.length} syllabus topics</div></div>`) : h`<div class="empty">No modules yet.</div>`}</div>`;
+        return h`<div><div class="row sp"><h2>Domains (${vd.length})</h2><${Add} on=${add} set=${setAdd}/></div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Domain name" value=${f.a} onChange=${(e) => setF({ ...f, a: e.target.value })}/><input placeholder="Short code for batch names, up to 5 letters (optional)" maxLength=${5} value=${f.n} onChange=${(e) => setF({ ...f, n: e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 5) })}/><button disabled=${!f.a.trim()} onClick=${() => {
+    up((n) => {
+      const id = uid();
+      n.domains.push({
+        id,
+        name: f.a.trim(),
+        code: f.n.toUpperCase(),
+        modules: [],
+      });
+      if (ROLE === "tutor") {
+        const t = n.tutors.find((x) => x.id === user.ref);
+        if (t) t.domains.push(id);
+      }
+    });
+    setF({ a: "", n: "" });
+    setAdd(false);
+  }}>Save domain</button></div>`
+}
+${
+  vd.length
+    ? vd.map((x) => {
+        const bs = d.batches.filter((b) => b.domain === x.id),
+          ab = bs.filter((b) => b.status === "active"),
+          cb = bs.filter((b) => b.status !== "active"),
+          n = (l) =>
+            d.students.filter((s) => l.some((b) => b.id === s.batch)).length;
+        return h`<div class="card" key=${x.id} style=${{ cursor: "pointer" }} onClick=${() => go(x.id, null)}><div class="row sp"><span class="b">${x.name}</span><span class="mut">${x.modules.length} modules · ${tot(x)} classes</span></div>
+<div class="grid mut" style=${{ marginTop: 8, gap: 4, display: ROLE === "student" ? "none" : "grid" }}><span>Active batches: <b>${ab.length}</b></span><span>Completed batches: <b>${cb.length}</b></span><span>Active students: <b>${n(ab)}</b></span><span>Completed students: <b>${n(cb)}</b></span></div></div>`;
+      })
+    : h`<div class="empty">No domains yet.</div>`
+}</div>`;
+      }
+
+      function Tutors({ d, up }) {
+        const E = { name: "", phone: "", domains: [] },
+          [et, setEt] = useState(null),
+          [add, setAdd] = useState(false),
+          [open, setOpen] = useState(null),
+          [f, setF] = useState(E);
+        const tg = (id) =>
+            setF({
+              ...f,
+              domains: f.domains.includes(id)
+                ? f.domains.filter((x) => x !== id)
+                : [...f.domains, id],
+            }),
+          dn = (id) => (d.domains.find((x) => x.id === id) || {}).name;
+        return h`<div><div class="row sp"><h2>Tutors (${d.tutors.length})</h2><${Add} on=${add} set=${setAdd}/></div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Tutor name" value=${f.name} onChange=${(e) => setF({ ...f, name: e.target.value })}/><${Ph} v=${f.phone} set=${(v) => setF({ ...f, phone: v })} ph="Phone (10 digits)"/>
+<div class="mut" style=${{ marginBottom: 6 }}>Domains taught</div><div class="row" style=${{ marginBottom: 10 }}>${d.domains.map((x) => h`<button key=${x.id} class=${f.domains.includes(x.id) ? "" : "alt"} onClick=${() => tg(x.id)}>${x.name}</button>`)}</div>
+<button disabled=${!(f.name.trim() && f.phone.length === 10)} onClick=${() => {
+    const id = uid();
+    up((n) => {
+      n.tutors.push({
+        id,
+        name: f.name.trim(),
+        phone: f.phone,
+        domains: f.domains,
+      });
+      if (!n.users.some((u) => u.user === f.phone))
+        n.users.push({
+          id: uid(),
+          role: "tutor",
+          user: f.phone,
+          pw: "Pass@" + f.phone.slice(-4),
+          ref: id,
+        });
+    });
+    setF(E);
+    setAdd(false);
+  }}>Save tutor</button></div>`
+}
+${
+  d.tutors.length
+    ? d.tutors.map((x) => {
+        const bs = d.batches.filter((b) => b.tutor === x.id);
+        return h`<div class="card" key=${x.id}><div class="row sp" style=${{ cursor: "pointer" }} onClick=${() => setOpen(open === x.id ? null : x.id)}><div><div class="b">${x.name}</div><div class="mut">${x.domains.map(dn).filter(Boolean).join(", ") || "No domains"}</div></div><span class="mut">${bs.length} batches</span></div>
+${
+  open === x.id &&
+  h`<div style=${{ marginTop: 8 }}><div class="mut">Phone: ${x.phone}</div><div class="mut">Batches: ${bs.map((b) => b.name).join(", ") || "None"}</div><div class="row" style=${{ marginTop: 8 }}><a class="btn alt" href=${"tel:" + x.phone}>Call</a>${isA() && h`<button class="alt" onClick=${() => setEt({ id: x.id, name: x.name, phone: x.phone, domains: [...x.domains] })}>Edit</button>`}<${Del} go=${() =>
+    up((n) => {
+      n.tutors = n.tutors.filter((y) => y.id !== x.id);
+      n.users = n.users.filter((u) => u.ref !== x.id);
+      n.batches.forEach((b) => {
+        if (b.tutor === x.id) b.tutor = "";
+      });
+    })}/></div></div>`
+}${
+          isA() &&
+          et &&
+          et.id === x.id &&
+          h`<div style=${{ marginTop: 10 }}><input placeholder="Tutor name" value=${et.name} onChange=${(y) => setEt({ ...et, name: y.target.value })}/><${Ph} v=${et.phone} set=${(y) => setEt({ ...et, phone: y })} ph="Phone (10 digits)"/><div class="row" style=${{ marginBottom: 10 }}>${d.domains.map((z) => h`<button key=${z.id} class=${et.domains.includes(z.id) ? "" : "alt"} onClick=${() => setEt({ ...et, domains: et.domains.includes(z.id) ? et.domains.filter((q) => q !== z.id) : [...et.domains, z.id] })}>${z.name}</button>`)}</div><div class="row"><button disabled=${!(et.name.trim() && et.phone.length === 10)} onClick=${() => {
+            up((n) => {
+              const t = n.tutors.find((q) => q.id === x.id);
+              n.users.forEach((u) => {
+                if (u.ref === t.id && u.user === t.phone) u.user = et.phone;
+              });
+              Object.assign(t, {
+                name: et.name.trim(),
+                phone: et.phone,
+                domains: et.domains,
+              });
+            });
+            setEt(null);
+          }}>Save</button><button class="alt" onClick=${() => setEt(null)}>Cancel</button></div></div>`
+        }</div>`;
+      })
+    : h`<div class="empty">No tutors yet.</div>`
+}</div>`;
+      }
+
+      function Fees({ d, up, paid, bn }) {
+        const [sid, setSid] = useState(""),
+          [amt, setAmt] = useState(""),
+          [nd, setNd] = useState(""),
+          [pm, setPm] = useState("Cash"),
+          [fv, setFv] = useState("pending"),
+          [open, setOpen] = useState(null);
+        const tot = d.students.reduce((a, s) => a + s.fee, 0),
+          col = d.pays.reduce((a, p) => a + p.amt, 0),
+          rows = d.students
+            .filter((s) => fv === "all" || s.fee - paid(s.id) > 0)
+            .sort((a, b) =>
+              fv === "all"
+                ? b.fee - paid(b.id) - (a.fee - paid(a.id))
+                : (a.nextDue || "9999").localeCompare(b.nextDue || "9999"),
+            );
+        const FVO = [
+          ["pending", "Pending list"],
+          ["all", "All students"],
+          ...(ROLE === "superadmin" ? [["coll", "Collections"]] : []),
+        ];
+        if (fv === "coll" && ROLE === "superadmin")
+          return h`<div><h2>Fees</h2><${Seg} v=${fv} set=${setFv} o=${FVO}/><${Collect} d=${d} bn=${bn}/></div>`;
+        return h`<div><h2>Fees</h2><div class="grid" style=${{ marginBottom: 10 }}><div class="card"><div class="mut">Collected</div><div class="stat">${money(col)}</div></div><div class="card"><div class="mut">Pending</div><div class="stat">${money(tot - col)}</div></div></div>
+<div class="card"><div class="b" style=${{ marginBottom: 8 }}>Record a payment</div><select value=${sid} onChange=${(e) => setSid(e.target.value)}><option value="">Choose student</option>${d.students.map((s) => h`<option key=${s.id} value=${s.id}>${s.name}</option>`)}</select>
+<input placeholder="Amount (₹)" inputMode="numeric" value=${amt} onChange=${(e) => setAmt(e.target.value.replace(/\D/g, ""))}/><select value=${pm} onChange=${(e) => setPm(e.target.value)}>${PAYM.map((x) => h`<option key=${x}>${x}</option>`)}</select><div class="mut">Next due date for the balance (optional)</div><input type="date" value=${nd} onChange=${(e) => setNd(e.target.value)}/><button disabled=${!(sid && +amt > 0)} onClick=${() => {
+          up((n) => {
+            n.pays.push({ id: uid(), sid, amt: +amt, date: today(), mode: pm });
+            if (nd) n.students.find((x) => x.id === sid).nextDue = nd;
+          });
+          setAmt("");
+          setNd("");
+        }}>Save payment</button></div>
+<${Seg} v=${fv} set=${setFv} o=${FVO}/>
+${
+  rows.length
+    ? rows.map((s) => {
+        const p = paid(s.id),
+          ph = d.pays.filter((x) => x.sid === s.id),
+          du = s.fee - p;
+        return h`<div class="card" key=${s.id}><div class="row sp" style=${{ cursor: "pointer" }} onClick=${() => setOpen(open === s.id ? null : s.id)}><div><div class="b">${s.name}</div><div class="mut">${bn(s.batch)} · ${money(p)} of ${money(s.fee)}</div>${du > 0 && h`<div class="mut" style=${{ color: s.nextDue && s.nextDue < today() ? "var(--bad)" : "var(--mut)" }}>Next due: ${s.nextDue || "not set"}${s.nextDue && s.nextDue < today() ? " · overdue" : ""}</div>`}</div><span class="tag" style=${{ color: du > 0 ? "var(--bad)" : "var(--ok)" }}>${du > 0 ? money(du) + " due" : "Cleared"}</span></div>
+${
+  open === s.id &&
+  h`<div style=${{ marginTop: 8 }}><div class="mut">Next due date</div><input type="date" value=${s.nextDue || ""} onChange=${(
+    e,
+  ) =>
+    up((n) => {
+      n.students.find((y) => y.id === s.id).nextDue = e.target.value;
+    })}/>${du > 0 && h`<a class="btn alt" target="_blank" rel="noopener" style=${{ marginBottom: 8 }} href=${wa(s.parent || s.phone, "Reminder: fee of " + money(du) + " is pending for " + s.name + " (" + bn(s.batch) + ")" + (s.nextDue ? ", due on " + s.nextDue : "") + ". Please pay at the earliest.")}>Send WhatsApp reminder</a>`}${
+    ph.length
+      ? ph.map(
+          (x) =>
+            h`<div key=${x.id} style=${{ padding: "6px 0", borderTop: "1px solid var(--line)" }}><div class="row sp"><span>${x.date} · ${money(x.amt)}</span><span class="row"><${Del} label="Delete" go=${() =>
+              up((n) => {
+                n.pays = n.pays.filter((y) => y.id !== x.id);
+              })}/></span></div><${RBtn} d=${d} s=${s} x=${x}/></div>`,
+        )
+      : h`<div class="mut">No payments yet.</div>`
+  }</div>`
+}</div>`;
+      })
+    : h`<div class="empty">No students yet.</div>`
+}</div>`;
+      }
+
+      const SCH = [
+        [
+          "domains",
+          [
+            ["id", "text", "PK"],
+            ["name", "text", ""],
+          ],
+        ],
+        [
+          "modules",
+          [
+            ["id", "text", "PK"],
+            ["domain_id", "text", "FK domains.id"],
+            ["name", "text", ""],
+          ],
+        ],
+        [
+          "syllabus",
+          [
+            ["id", "text", "PK"],
+            ["module_id", "text", "FK modules.id"],
+            ["topic", "text", ""],
+            ["classes_required", "integer", ""],
+          ],
+        ],
+        [
+          "tutors",
+          [
+            ["id", "text", "PK"],
+            ["name", "text", ""],
+            ["phone", "text", "10 digits"],
+          ],
+        ],
+        [
+          "tutor_domains",
+          [
+            ["tutor_id", "text", "FK tutors.id"],
+            ["domain_id", "text", "FK domains.id"],
+          ],
+        ],
+        [
+          "batches",
+          [
+            ["id", "text", "PK"],
+            ["name", "text", ""],
+            ["domain_id", "text", "FK domains.id"],
+            ["tutor_id", "text", "FK tutors.id"],
+            ["schedule_type", "text", "weekday | weekend"],
+            ["timing", "text", ""],
+            ["start_date", "date", ""],
+            ["status", "text", "active | completed"],
+          ],
+        ],
+        [
+          "students",
+          [
+            ["id", "text", "PK"],
+            ["name", "text", ""],
+            ["phone", "text", "10 digits"],
+            ["parent_phone", "text", "optional"],
+            ["batch_id", "text", "FK batches.id"],
+            ["total_fee", "integer", "INR"],
+          ],
+        ],
+        [
+          "attendance",
+          [
+            ["date", "date", "PK part"],
+            ["batch_id", "text", "PK part, FK batches.id"],
+            ["student_id", "text", "PK part, FK students.id"],
+            ["present", "integer", "1 present, 0 absent"],
+          ],
+        ],
+        [
+          "payments",
+          [
+            ["id", "text", "PK"],
+            ["student_id", "text", "FK students.id"],
+            ["amount", "integer", "INR"],
+            ["paid_on", "date", ""],
+          ],
+        ],
+      ];
+      function Export(P) {
+        const { d } = P,
+          [msg, setMsg] = useState("");
+        const rows = {
+          domains: d.domains.map((x) => [x.id, x.name]),
+          modules: d.domains.flatMap((x) =>
+            x.modules.map((m) => [m.id, x.id, m.name]),
+          ),
+          syllabus: d.domains.flatMap((x) =>
+            x.modules.flatMap((m) => m.syl.map((s) => [s.id, m.id, s.t, s.n])),
+          ),
+          tutors: d.tutors.map((t) => [t.id, t.name, t.phone]),
+          tutor_domains: d.tutors.flatMap((t) =>
+            t.domains.map((x) => [t.id, x]),
+          ),
+          batches: d.batches.map((b) => [
+            b.id,
+            b.name,
+            b.domain,
+            b.tutor,
+            b.type,
+            b.slot,
+            b.start,
+            b.status,
+          ]),
+          students: d.students.map((s) => [
+            s.id,
+            s.name,
+            s.phone,
+            s.parent,
+            s.batch,
+            s.fee,
+          ]),
+          attendance: Object.entries(d.att).flatMap(([k, r]) => {
+            const [dt, b] = k.split("|");
+            return Object.entries(r).map(([sid, v]) => [dt, b, sid, v ? 1 : 0]);
+          }),
+          payments: d.pays.map((p) => [p.id, p.sid, p.amt, p.date]),
+        };
+        const dl = async () => {
+          try {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(
+              wb,
+              XLSX.utils.aoa_to_sheet([
+                ["Table", "Column", "Type", "Key / notes"],
+                ...SCH.flatMap(([t, c]) => c.map((x) => [t, ...x])),
+              ]),
+              "Schema",
+            );
+            SCH.forEach(([t, c]) =>
+              XLSX.utils.book_append_sheet(
+                wb,
+                XLSX.utils.aoa_to_sheet([c.map((x) => x[0]), ...rows[t]]),
+                t,
+              ),
+            );
+            const out = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+            await saveFile(
+              "student-tracker-database-" + today() + ".xlsx",
+              out,
+              setMsg,
+            );
+          } catch (e) {
+            setMsg("Could not create the file. " + ((e && e.message) || ""));
+          }
+        };
+        return h`<div><h2>Excel export</h2><div class="card"><div class="mut" style=${{ marginBottom: 8 }}>One workbook with a Schema sheet (tables, columns, types, keys) and a data sheet for each table. Login accounts are not included.</div><button onClick=${dl}>Download Excel (.xlsx)</button>${msg && h`<div class="mut" style=${{ marginTop: 8 }}>${msg}</div>`}<div class="mut" style=${{ marginTop: 8 }}>${SCH.map(([t]) => t + " (" + rows[t].length + ")").join(" · ")}</div></div><${ExportCsv} ...${P}/></div>`;
+      }
+
+      function ExportCsv({ d, paid, bn, reset }) {
+        const [k, setK] = useState("students"),
+          [ok, setOk] = useState(false);
+        const nm = (id) =>
+            (d.students.find((s) => s.id === id) || {}).name || "",
+          dn = (id) => (d.domains.find((x) => x.id === id) || {}).name || "",
+          tn = (id) => (d.tutors.find((x) => x.id === id) || {}).name || "";
+        const sets = {
+          students: [
+            [
+              "Name",
+              "Phone",
+              "Parent phone",
+              "Batch",
+              "Total fee",
+              "Paid",
+              "Due",
+            ],
+            ...d.students.map((s) => [
+              s.name,
+              s.phone,
+              s.parent,
+              bn(s.batch),
+              s.fee,
+              paid(s.id),
+              s.fee - paid(s.id),
+            ]),
+          ],
+          attendance: [
+            ["Date", "Batch", "Student", "Status"],
+            ...Object.entries(d.att).flatMap(([key, r]) => {
+              const [dt, b] = key.split("|");
+              return Object.entries(r).map(([sid, v]) => [
+                dt,
+                bn(b),
+                nm(sid),
+                v ? "Present" : "Absent",
+              ]);
+            }),
+          ],
+          payments: [
+            ["Date", "Student", "Amount", "Receipt"],
+            ...d.pays.map((p) => [
+              p.date,
+              nm(p.sid),
+              p.amt,
+              p.id.toUpperCase(),
+            ]),
+          ],
+          batches: [
+            [
+              "Name",
+              "Domain",
+              "Tutor",
+              "Days",
+              "Timing",
+              "Start date",
+              "Status",
+            ],
+            ...d.batches.map((b) => [
+              b.name,
+              dn(b.domain),
+              tn(b.tutor),
+              b.type === "weekday" ? "Mon-Fri" : "Sat-Sun",
+              b.slot,
+              b.start,
+              b.status,
+            ]),
+          ],
+          domains: [
+            ["Domain", "Module", "Syllabus", "Classes"],
+            ...d.domains.flatMap((x) =>
+              x.modules.flatMap((m) =>
+                m.syl.map((s) => [x.name, m.name, s.t, s.n]),
+              ),
+            ),
+          ],
+        };
+        const csv = sets[k]
+          .map((r) =>
+            r
+              .map((c) => '"' + String(c ?? "").replace(/"/g, '""') + '"')
+              .join(","),
+          )
+          .join("\n");
+        const copy = async () => {
+          try {
+            await navigator.clipboard.writeText(csv);
+            setOk(true);
+            setTimeout(() => setOk(false), 2000);
+          } catch (e) {
+            alert("Select the text and copy it manually.");
+          }
+        };
+        return h`<div><h2>Quick copy as CSV</h2><div class="mut" style=${{ marginBottom: 8 }}>Copy the CSV text and paste it into Excel or Google Sheets.</div>
+<select value=${k} onChange=${(e) => setK(e.target.value)}>${Object.keys(sets).map((x) => h`<option key=${x} value=${x}>${x[0].toUpperCase() + x.slice(1)}</option>`)}</select>
+<textarea readOnly value=${csv} onFocus=${(e) => e.target.select()}></textarea>
+<div class="row sp"><button onClick=${copy}>${ok ? "Copied" : "Copy CSV"}</button>${ROLE === "superadmin" && h`<${Del} label="Reset to sample data" go=${reset}/>`}</div></div>`;
+      }
+
+      function Profile({ d, up }) {
+        const R = [
+            ["superadmin", "Super admin"],
+            ["admin", "Admin"],
+            ["tutor", "Tutor"],
+            ["student", "Student"],
+          ],
+          m = d.me,
+          set = (o) =>
+            up((n) => {
+              n.me = o;
+            });
+        return h`<div><h2>My profile</h2><div class="card"><div class="mut">Viewing as</div><select value=${m.role} onChange=${(e) => set({ role: e.target.value, id: "" })}>${R.map(([k, l]) => h`<option key=${k} value=${k}>${l}</option>`)}</select>
+${m.role === "tutor" && h`<select value=${m.id} onChange=${(e) => set({ ...m, id: e.target.value })}><option value="">Choose tutor</option>${d.tutors.map((t) => h`<option key=${t.id} value=${t.id}>${t.name}</option>`)}</select>`}
+${m.role === "student" && h`<select value=${m.id} onChange=${(e) => set({ ...m, id: e.target.value })}><option value="">Choose student</option>${d.students.map((t) => h`<option key=${t.id} value=${t.id}>${t.name}</option>`)}</select>`}
+<div class="mut">This previews what each role can see. Real logins need a server, which this page does not have.</div></div>
+<div class="card mut">Super admin: everything, including deletes. Admin: add and edit everything. Tutor: own batches, students and attendance. Student: own profile only.</div></div>`;
+      }
+
+      const rng = (k, a, b) => {
+        if (k === "all") return null;
+        const n = new Date(),
+          Y = n.getFullYear(),
+          M = n.getMonth(),
+          T = n.getDate(),
+          w = (n.getDay() + 6) % 7,
+          D = (y, m, d) => new Date(y, m, d),
+          f = (x) =>
+            new Date(x - x.getTimezoneOffset() * 6e4)
+              .toISOString()
+              .slice(0, 10);
+        return {
+          today: [f(n), f(n)],
+          yday: [f(D(Y, M, T - 1)), f(D(Y, M, T - 1))],
+          week: [f(D(Y, M, T - w)), f(D(Y, M, T - w + 6))],
+          lweek: [f(D(Y, M, T - w - 7)), f(D(Y, M, T - w - 1))],
+          month: [f(D(Y, M, 1)), f(D(Y, M + 1, 0))],
+          lmonth: [f(D(Y, M - 1, 1)), f(D(Y, M, 0))],
+          year: [f(D(Y, 0, 1)), f(D(Y, 11, 31))],
+          lyear: [f(D(Y - 1, 0, 1)), f(D(Y - 1, 11, 31))],
+          custom: [a || "0000-01-01", b || "9999-12-31"],
+        }[k];
+      };
+      const SK = "student-tracker-session",
+        RLN = {
+          superadmin: "Super admin",
+          admin: "Admin",
+          tutor: "Tutor",
+          student: "Student",
+        };
+      function Login({ d, onLogin }) {
+        const [u, setU] = useState(""),
+          [p, setP] = useState(""),
+          [err, setErr] = useState("");
+        const go = () => {
+          const x = d.users.find((y) => y.user === u.trim() && y.pw === p);
+          x ? onLogin(x.id) : setErr("Wrong username or password.");
+        };
+        return h`<div style=${{ maxWidth: 380, margin: "0 auto", padding: "56px 18px" }}><div class="logo"><img src=${LOGO} alt="Nexila Technologies" style=${{ width: "100%", display: "block" }}/></div><p class="mut">Sign in with your username and password.</p>
+<div class="card"><input placeholder="Username" autoCapitalize="none" autoCorrect="off" value=${u} onChange=${(
+          e,
+        ) => {
+          setU(e.target.value);
+          setErr("");
+        }}/><${Pw} ph="Password" v=${p} set=${(x) => {
+          setP(x);
+          setErr("");
+        }} onKey=${(e) => e.key === "Enter" && u && p && go()}/>${err && h`<div class="bad" style=${{ marginBottom: 8 }}>${err}</div>`}<button style=${{ width: "100%" }} disabled=${!u || !p} onClick=${go}>Sign in</button></div>
+<details class="card"><summary class="b">Demo logins</summary><div class="mut" style=${{ marginTop: 8 }}>Super admin: superadmin / super@123<br/>Admin: admin / admin@123<br/>Tutors and students: their 10-digit phone number / Pass@ plus the last 4 digits of that number (for example Pass@0201).<br/>Remove this box before real use.</div></details></div>`;
+      }
+
+      function Account({ d, up, user, logout }) {
+        const [pw, setPw] = useState(""),
+          [ok, setOk] = useState(false);
+        const nm =
+          user.role === "tutor"
+            ? (d.tutors.find((t) => t.id === user.ref) || {}).name
+            : user.role === "student"
+              ? (d.students.find((s) => s.id === user.ref) || {}).name
+              : user.user;
+        return h`<div><h2>My profile</h2><div class="card"><div class="b">${nm || user.user}</div><div class="mut">${RLN[user.role]} · Username: ${user.user}</div></div>
+<div class="card"><div class="b" style=${{ marginBottom: 8 }}>Change password</div><${Pw} ph="New password (min 6 characters)" v=${pw} set=${(
+          x,
+        ) => {
+          setPw(x);
+          setOk(false);
+        }}/><button disabled=${pw.length < 6} onClick=${() => {
+          up((n) => {
+            n.users.find((x) => x.id === user.id).pw = pw;
+          });
+          setPw("");
+          setOk(true);
+        }}>Update password</button>${ok && h`<div class="mut" style=${{ marginTop: 8 }}>Password updated.</div>`}</div>
+<button class="alt" style=${{ width: "100%" }} onClick=${logout}>Log out</button></div>`;
+      }
+
+      function Users({ d, up, user }) {
+        const [open, setOpen] = useState(null),
+          [add, setAdd] = useState(false),
+          [f, setF] = useState({ u: "", p: "" }),
+          [e, setE] = useState({ u: "", p: "" });
+        const dup = (n, id) => d.users.some((x) => x.user === n && x.id !== id),
+          nm = (x) =>
+            x.role === "tutor"
+              ? (d.tutors.find((t) => t.id === x.ref) || {}).name
+              : x.role === "student"
+                ? (d.students.find((s) => s.id === x.ref) || {}).name
+                : RLN[x.role];
+        return h`<div><div class="row sp"><h2>Login accounts (${d.users.length})</h2><button class=${add ? "alt" : ""} onClick=${() => setAdd(!add)}>${add ? "Close" : "Add admin"}</button></div>
+${
+  add &&
+  h`<div class="card"><input placeholder="Admin username" autoCapitalize="none" value=${f.u} onChange=${(x) => setF({ ...f, u: x.target.value })}/><input placeholder="Password (min 6 characters)" value=${f.p} onChange=${(x) => setF({ ...f, p: x.target.value })}/>${f.u.trim() && dup(f.u.trim()) && h`<div class="bad mut" style=${{ marginBottom: 8 }}>Username already used</div>`}<button disabled=${!f.u.trim() || f.p.length < 6 || dup(f.u.trim())} onClick=${() => {
+    up((n) => {
+      n.users.push({
+        id: uid(),
+        role: "admin",
+        user: f.u.trim(),
+        pw: f.p,
+        ref: "",
+      });
+    });
+    setF({ u: "", p: "" });
+    setAdd(false);
+  }}>Save admin</button></div>`
+}
+${["superadmin", "admin", "tutor", "student"]
+  .flatMap((r) => d.users.filter((x) => x.role === r))
+  .map(
+    (
+      x,
+    ) => h`<div class="card" key=${x.id}><div style=${{ cursor: "pointer" }} onClick=${() => {
+      setOpen(open === x.id ? null : x.id);
+      setE({ u: x.user, p: x.pw });
+    }}><div class="b">${nm(x) || x.user}</div><div class="mut">${RLN[x.role]} · ${x.user}</div></div>
+${
+  open === x.id &&
+  h`<div style=${{ marginTop: 8 }}><input value=${e.u} onChange=${(y) => setE({ ...e, u: y.target.value })}/><input value=${e.p} onChange=${(y) => setE({ ...e, p: y.target.value })}/><div class="row"><button disabled=${!e.u.trim() || e.p.length < 6 || dup(e.u.trim(), x.id)} onClick=${() =>
+    up((n) => {
+      const y = n.users.find((z) => z.id === x.id);
+      y.user = e.u.trim();
+      y.pw = e.p;
+    })}>Save</button>${
+    x.id !== user.id &&
+    x.role !== "superadmin" &&
+    h`<${Del} label="Delete account" go=${() =>
+      up((n) => {
+        n.users = n.users.filter((z) => z.id !== x.id);
+      })}/>`
+  }</div></div>`
+}</div>`,
+  )}</div>`;
+      }
+
+      function App() {
+        const [d, setD] = useState(load),
+          [v, setV] = useState("overview"),
+          [dr, setDr] = useState(false),
+          [fl, setFl] = useState(null),
+          [sid, setSid] = useState(() => {
+            try {
+              return localStorage.getItem(SK);
+            } catch (e) {
+              return null;
+            }
+          });
+        useEffect(() => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(d));
+          } catch (e) {}
+        }, [d]);
+        const user = d.users.find((x) => x.id === sid);
+        if (!user)
+          return h`<${Login} d=${d} onLogin=${(id) => {
+            try {
+              localStorage.setItem(SK, id);
+            } catch (e) {}
+            setSid(id);
+            setV("overview");
+            setDr(false);
+          }}/>`;
+        ROLE = user.role;
+        PROGS = d.progs.map((p) => [p.code, p.name]);
+        PN = Object.fromEntries(PROGS);
+        const me = { role: user.role, id: user.ref },
+          tu = ROLE === "tutor",
+          st = ROLE === "student",
+          logout = () => {
+            try {
+              localStorage.removeItem(SK);
+            } catch (e) {}
+            setSid(null);
+            setV("overview");
+            setDr(false);
+          };
+        const up = (f) =>
+          setD((p) => {
+            const n = structuredClone(p);
+            f(n);
+            return n;
+          });
+        const paid = (sid) =>
+          d.pays.filter((p) => p.sid === sid).reduce((a, p) => a + p.amt, 0);
+        const bn = (id) =>
+          (d.batches.find((b) => b.id === id) || {}).name || "—";
+        const att = (sid) => {
+          let p = 0,
+            t = 0;
+          Object.values(d.att).forEach((r) => {
+            if (sid in r) {
+              t++;
+              if (r[sid]) p++;
+            }
+          });
+          return [p, t];
+        };
+        const mine = st ? d.students.find((s) => s.id === me.id) : null,
+          vb = st
+            ? d.batches.filter((b) => mine && b.id === mine.batch)
+            : tu
+              ? d.batches.filter((b) => b.tutor === me.id)
+              : d.batches,
+          vs = st
+            ? mine
+              ? [mine]
+              : []
+            : tu
+              ? d.students.filter((s) => vb.some((b) => b.id === s.batch))
+              : d.students;
+        const vd = isA()
+          ? d.domains
+          : d.domains.filter(
+              (x) =>
+                vb.some((b) => b.domain === x.id) ||
+                (tu &&
+                  (
+                    (d.tutors.find((t) => t.id === me.id) || {}).domains || []
+                  ).includes(x.id)),
+            );
+        const P = {
+            d,
+            up,
+            paid,
+            bn,
+            att,
+            vb,
+            vs,
+            vd,
+            user,
+            logout,
+            nav: (k, x) => {
+              setFl(x || null);
+              setV(k);
+              setDr(false);
+            },
+            fl,
+            reset: () => setD(seed()),
+          },
+          C = {
+            overview: Overview,
+            students: Students,
+            batches: Batches,
+            attend: Attend,
+            domains: Domains,
+            tutors: Tutors,
+            fees: st ? MyFees : Fees,
+            progs: Progs,
+            export: Export,
+            users: Users,
+            dash: Dash,
+            profile: Account,
+          };
+        const ok = (k) =>
+            k === "profile" ||
+            k === "overview" ||
+            k === "attend" ||
+            k === "domains" ||
+            (!st && ["students", "batches"].includes(k)) ||
+            (isA() && ["tutors", "fees", "export", "progs"].includes(k)) ||
+            (st && k === "fees") ||
+            (ROLE === "superadmin" && ["users", "dash"].includes(k)),
+          cv = ok(v) ? v : "overview",
+          Cur = C[cv];
+        const tabs = [
+          ["dash", "Dashboard", "M3 3v18h18M7 14l4-4 4 4 5-6"],
+          [
+            "overview",
+            "Overview",
+            "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+          ],
+          [
+            "students",
+            "Students",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+          ],
+          [
+            "batches",
+            "Batches",
+            "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+          ],
+          [
+            "attend",
+            "Attendance",
+            "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+          ],
+        ].filter((t) => ok(t[0]));
+        const go = (k) => {
+          setV(k);
+          setDr(false);
+          setFl(null);
+        };
+        return h`<div><main><${Cur} ...${P}/></main>
+<nav>${tabs.map(([k, l, p]) => h`<button key=${k} class=${cv === k ? "on" : ""} onClick=${() => go(k)}><${Ic} p=${p}/>${l}</button>`)}<button aria-label="Menu" class=${dr || ["domains", "progs", "tutors", "fees", "export", "users", "profile"].includes(cv) ? "on" : ""} onClick=${() => setDr(true)}><${Ic} p="M3 6h18M3 12h18M3 18h18"/></button></nav>
+${
+  dr &&
+  h`<div class="modal" onClick=${() => setDr(false)}><div class="drawer" onClick=${(e) => e.stopPropagation()}><div class="row sp"><h2 style=${{ margin: 0 }}>Menu</h2><button class="alt" onClick=${() => setDr(false)}>Close</button></div>
+<div style=${{ marginTop: 10 }}>${[
+    ["domains", "Domains"],
+    ["progs", "Program types"],
+    ["tutors", "Tutors"],
+    ["fees", "Fees"],
+    ["export", "Export data"],
+    ["users", "Login accounts"],
+    ["profile", "My profile"],
+  ]
+    .filter((x) => ok(x[0]))
+    .map(
+      ([k, l]) =>
+        h`<button key=${k} class="m" onClick=${() => go(k)}>${l}</button>`,
+    )}</div></div></div>`
+}</div>`;
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(h`<${App}/>`);
+    </script>
+  </body>
+</html>

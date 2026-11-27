@@ -1,11 +1,98 @@
-import {Router} from 'express';import {protect,allowRoles} from '../middleware/auth.js';import {asyncHandler} from '../utils/asyncHandler.js';
-import {list,create,update,remove} from '../controllers/resources.js';import {users,addUser,editUser} from '../controllers/userController.js';import {listAttendance,saveAttendance} from '../controllers/attendanceController.js';import {listPayments,addPayment} from '../controllers/paymentController.js';import {dashboard} from '../controllers/dashboardController.js';
-import Student from '../models/Student.js';import Batch from '../models/Batch.js';import Tutor from '../models/Tutor.js';import Domain from '../models/Domain.js';import Program from '../models/Program.js';import Payment from '../models/Payment.js';
-const r=Router(),admin=allowRoles('superadmin','admin'),superAdmin=allowRoles('superadmin');r.use(protect);
-r.get('/dashboard',asyncHandler(dashboard));
-const resource=(path,M,pop='')=>{r.get('/'+path,asyncHandler(list(M,pop)));r.post('/'+path,admin,asyncHandler(create(M)));r.put('/'+path+'/:id',admin,asyncHandler(update(M)));r.delete('/'+path+'/:id',admin,asyncHandler(remove(M)));};
-resource('students',Student,'batch');resource('batches',Batch,'domain tutor');resource('tutors',Tutor,'domains');resource('domains',Domain);resource('programs',Program);
-r.get('/attendance',asyncHandler(listAttendance));r.post('/attendance',admin,asyncHandler(saveAttendance));
-r.get('/payments',asyncHandler(listPayments));r.post('/payments',admin,asyncHandler(addPayment));r.delete('/payments/:id',admin,asyncHandler(remove(Payment)));
-r.get('/users',superAdmin,asyncHandler(users));r.post('/users',superAdmin,asyncHandler(addUser));r.put('/users/:id',superAdmin,asyncHandler(editUser));
+
+import { Router } from "express";
+
+import { protect, allowRoles } from "../middleware/auth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+
+import {
+  list,
+  create,
+  update,
+  remove,
+} from "../controllers/resources.js";
+
+import {
+  users,
+  addUser,
+  editUser,
+} from "../controllers/userController.js";
+
+import {
+  listAttendance,
+  saveAttendance,
+} from "../controllers/attendanceController.js";
+
+import {
+  listPayments,
+  addPayment,
+} from "../controllers/paymentController.js";
+
+import { dashboard } from "../controllers/dashboardController.js";
+
+import { createStudent } from "../controllers/studentController.js";
+import { createTutor } from "../controllers/tutorController.js";
+
+import Student from "../models/Student.js";
+import Batch from "../models/Batch.js";
+import Tutor from "../models/Tutor.js";
+import Domain from "../models/Domain.js";
+import Program from "../models/Program.js";
+import Payment from "../models/Payment.js";
+
+const r = Router();
+
+const admin = allowRoles("superadmin", "admin");
+const superAdmin = allowRoles("superadmin");
+
+// Authentication required for all routes
+r.use(protect);
+
+// Dashboard
+r.get("/dashboard", asyncHandler(dashboard));
+
+// Reusable CRUD routes
+const resource = (path, M, pop = "") => {
+  r.get("/" + path, asyncHandler(list(M, pop)));
+  r.post("/" + path, admin, asyncHandler(create(M)));
+  r.put("/" + path + "/:id", admin, asyncHandler(update(M)));
+  r.delete("/" + path + "/:id", admin, asyncHandler(remove(M)));
+};
+
+// STUDENT ROUTES
+// Automatically creates student login credentials
+r.get("/students", asyncHandler(list(Student, "batch")));
+r.post("/students", admin, asyncHandler(createStudent));
+r.put("/students/:id", admin, asyncHandler(update(Student)));
+r.delete("/students/:id", admin, asyncHandler(remove(Student)));
+
+// TUTOR ROUTES
+// Automatically creates tutor login credentials
+r.get("/tutors", asyncHandler(list(Tutor, "domains")));
+r.post("/tutors", admin, asyncHandler(createTutor));
+r.put("/tutors/:id", admin, asyncHandler(update(Tutor)));
+r.delete("/tutors/:id", admin, asyncHandler(remove(Tutor)));
+
+// BATCH ROUTES
+resource("batches", Batch, "domain tutor");
+
+// DOMAIN ROUTES
+resource("domains", Domain);
+
+// PROGRAM ROUTES
+resource("programs", Program);
+
+// ATTENDANCE ROUTES
+r.get("/attendance", asyncHandler(listAttendance));
+r.post("/attendance", admin, asyncHandler(saveAttendance));
+
+// PAYMENT ROUTES
+r.get("/payments", asyncHandler(listPayments));
+r.post("/payments", admin, asyncHandler(addPayment));
+r.delete("/payments/:id", admin, asyncHandler(remove(Payment)));
+
+// USER MANAGEMENT ROUTES
+r.get("/users", superAdmin, asyncHandler(users));
+r.post("/users", superAdmin, asyncHandler(addUser));
+r.put("/users/:id", superAdmin, asyncHandler(editUser));
+
 export default r;
