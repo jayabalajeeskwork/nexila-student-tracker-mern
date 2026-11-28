@@ -2,7 +2,7 @@
 {
   "username": "superadmin",
   "displayName": "Super Admin",
-  "passwordHash": "HASH_1",
+  "passwordHash": "$2a$12$pz4bchF/W82GIYoUSVDpP.jyg0Br/lNxSuWmAToD2Fgv8jJnOApqW",
   "role": "superadmin",
   "refId": null,
   "isActive": true,
@@ -14,7 +14,7 @@
 {
   "username": "admin",
   "displayName": "Admin",
-  "passwordHash": "HASH_2",
+  "passwordHash": "$2a$12$pz4bchF/W82GIYoUSVDpP.jyg0Br/lNxSuWmAToD2Fgv8jJnOApqW",
   "role": "admin",
   "refId": null,
   "isActive": true,

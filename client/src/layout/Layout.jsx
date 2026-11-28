@@ -3,16 +3,16 @@ import { useAuth } from "../context/AuthContext";
 const links = [
   ["/", "Dashboard", ["superadmin", "admin", "tutor", "student"]],
   ["/overview", "Overview", ["superadmin", "admin", "tutor"]],
-  ["/students", "Students", ["superadmin", "admin", "tutor"]],
-  ["/batches", "Batches", ["superadmin", "admin", "tutor"]],
-  ["/attendance", "Attendance", ["superadmin", "admin", "tutor", "student"]],
+  ["/students", "Students (5)", ["superadmin", "admin", "tutor"]],
+  ["/batches", "Batches (4)", ["superadmin", "admin", "tutor"]],
+  ["/attendance", "Attendance (6)", ["superadmin", "admin", "tutor", "student"]],
   ["/domains", "Domains (2)", ["superadmin", "admin", "tutor", "student"]],
   ["/tutors", "Tutors (3)", ["superadmin", "admin"]],
-  ["/fees", "Fees", ["superadmin", "admin", "student"]],
+  ["/fees", "Fees (7)", ["superadmin", "admin", "student"]],
   ["/programs", "Program types (1)", ["superadmin", "admin"]],
-  ["/exports", "Export data", ["superadmin", "admin"]],
-  ["/users", "Login accounts", ["superadmin"]],
-  ["/account", "My profile", ["superadmin", "admin", "tutor", "student"]],
+  ["/exports", "Export data (8)", ["superadmin", "admin"]],
+  ["/users", "Login accounts (9)", ["superadmin"]],
+  ["/account", "My profile (10)", ["superadmin", "admin", "tutor", "student"]],
 ];
 export default function Layout() {
   const { user, logout } = useAuth(),
