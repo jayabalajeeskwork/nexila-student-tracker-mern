@@ -1,13 +1,9 @@
-
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/http';
 import './Batches.css';
 
-const PROGRAMS = [
-  { code: 'INT', name: 'Internship' },
-  { code: 'COR', name: 'Course' },
-  { code: 'PRJ', name: 'Project' }
-];
+
 
 const DAYS = [15, 30, 60, 90, 120, 150, 180];
 
@@ -141,9 +137,7 @@ const getSchedule = batch => {
   );
 };
 
-const getProgramName = code => {
-  return PROGRAMS.find(p => p.code === code)?.name || code || 'Course';
-};
+
 
 export default function Batches() {
   const [batches, setBatches] = useState([]);
@@ -155,7 +149,7 @@ export default function Batches() {
   const [error, setError] = useState('');
 
   const [statusFilter, setStatusFilter] = useState('active');
-  const [programFilter, setProgramFilter] = useState('all');
+
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -163,24 +157,37 @@ export default function Batches() {
 
   const [form, setForm] = useState(EMPTY_FORM);
 
+  const [programs, setPrograms] = useState([]);
+
+const [searchParams, setSearchParams] = useSearchParams();
+const navigate = useNavigate();
+const programFilter = searchParams.get('program') || 'all';
+
   // Load all required data
   async function loadData() {
     setLoading(true);
     setError('');
 
     try {
-      const [batchRes, domainRes, tutorRes, studentRes] =
-        await Promise.all([
-          api.get('/batches'),
-          api.get('/domains'),
-          api.get('/tutors'),
-          api.get('/students')
-        ]);
+ const [
+  batchRes,
+  domainRes,
+  tutorRes,
+  studentRes,
+  programRes
+] = await Promise.all([
+  api.get('/batches'),
+  api.get('/domains'),
+  api.get('/tutors'),
+  api.get('/students'),
+  api.get('/programs')
+]);
 
-      setBatches(batchRes.data);
-      setDomains(domainRes.data);
-      setTutors(tutorRes.data);
-      setStudents(studentRes.data);
+setBatches(batchRes.data);
+setDomains(domainRes.data);
+setTutors(tutorRes.data);
+setStudents(studentRes.data);
+setPrograms(programRes.data);
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -207,6 +214,10 @@ export default function Batches() {
 
   const getTutorName = id =>
     findTutor(id)?.name || 'No tutor';
+
+  const getProgramName = code => {
+  return programs.find(p => p.code === code)?.name || code || 'Course';
+};
 
   // Only tutors assigned to the selected domain
   const availableTutors = useMemo(() => {
@@ -243,17 +254,20 @@ export default function Batches() {
   });
 
   // Open add form
-  function openAdd() {
-    setForm({
-      ...EMPTY_FORM,
-      startDate: new Date().toLocaleDateString('en-CA')
-    });
+ function openAdd() {
+  setForm({
+    ...EMPTY_FORM,
+    program: programFilter !== 'all'
+      ? programFilter
+      : programs[0]?.code || 'COR',
+    startDate: new Date().toLocaleDateString('en-CA')
+  });
 
-    setSelectedBatch(null);
-    setEditing(false);
-    setAdding(true);
-    setError('');
-  }
+  setSelectedBatch(null);
+  setEditing(false);
+  setAdding(true);
+  setError('');
+}
 
   // Open edit form
   function openEdit(batch) {
@@ -556,6 +570,7 @@ export default function Batches() {
             updateForm={updateForm}
             domains={domains}
             availableTutors={availableTutors}
+            programs={programs}
             editing={editing}
             onSave={saveBatch}
             onClose={closeForm}
@@ -569,18 +584,23 @@ export default function Batches() {
   return (
     <section className="batches-page">
 
-      <div className="pagehead">
-        <div>
-          <h2>Batches ({filteredBatches.length})</h2>
-          <p className="muted">
-            Manage course batches and schedules
-          </p>
-        </div>
+     <div className="pagehead batches-header">
+  <div className="batches-heading">
+    <button
+      type="button"
+      className="back-link"
+      onClick={() => navigate('/programs')}
+    >
+      ← Back to Programs
+    </button>
 
-        <button onClick={openAdd}>
-          + Add Batch
-        </button>
-      </div>
+    <h2>Batches</h2>
+  </div>
+
+  <button onClick={openAdd}>
+    + Add Batch
+  </button>
+</div>
 
       {error && <p className="error">{error}</p>}
 
@@ -619,17 +639,25 @@ export default function Batches() {
         </div>
 
         <select
-          value={programFilter}
-          onChange={e => setProgramFilter(e.target.value)}
-        >
-          <option value="all">All programs</option>
+  value={programFilter}
+  onChange={e => {
+    const value = e.target.value;
 
-          {PROGRAMS.map(p => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+    if (value === 'all') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ program: value });
+    }
+  }}
+>
+  <option value="all">All programs</option>
+
+  {programs.map(p => (
+    <option key={p._id} value={p.code}>
+      {p.name}
+    </option>
+  ))}
+</select>
       </div>
 
       {/* Batch cards */}
@@ -688,6 +716,7 @@ function BatchForm({
   updateForm,
   domains,
   availableTutors,
+  programs,
   editing,
   onSave,
   onClose,
@@ -731,22 +760,22 @@ function BatchForm({
 
       <form onSubmit={onSave} className="batch-form">
 
-        <label className="field">
-          Program
+      <label className="field">
+  Program
 
-          <select
-            value={form.program}
-            onChange={e =>
-              updateForm('program', e.target.value)
-            }
-          >
-            {PROGRAMS.map(p => (
-              <option key={p.code} value={p.code}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+  <select
+    value={form.program}
+    onChange={e =>
+      updateForm('program', e.target.value)
+    }
+  >
+    {programs.map(p => (
+      <option key={p._id} value={p.code}>
+        {p.name}
+      </option>
+    ))}
+  </select>
+</label>
 
         <label className="field batch-name-field">
           Batch name

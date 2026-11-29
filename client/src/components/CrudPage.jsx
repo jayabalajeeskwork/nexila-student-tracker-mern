@@ -9,7 +9,8 @@ export default function CrudPage({
   fields,
   columns,
   readOnly = false,
-  customActions
+  customActions,
+  onRowClick
 }) {
   const [rows, setRows] = useState([]);
   const [look, setLook] = useState({});
@@ -173,7 +174,14 @@ export default function CrudPage({
 
             <tbody>
               {rows.map(x => (
-                <tr key={x._id}>
+                <tr
+                  key={x._id}
+                  onClick={() => onRowClick?.(x)}
+                  className={onRowClick ? 'crud-clickable-row' : ''}
+                  style={{
+                    cursor: onRowClick ? 'pointer' : 'default'
+                  }}
+                >
                   {columns.map(c => (
                     <td key={c.key}>
                       {c.render
@@ -183,7 +191,10 @@ export default function CrudPage({
                   ))}
 
                   {!readOnly && (
-                    <td className="actions">
+                    <td
+                      className="actions"
+                      onClick={e => e.stopPropagation()}
+                    >
                       <button
                         className="secondary small"
                         onClick={() => start(x)}
@@ -257,7 +268,6 @@ export default function CrudPage({
                     )}
                   </div>
                 ) : f.type === 'select' ? (
-                  /* NORMAL SELECT FIELD */
                   <select
                     required={f.required !== false}
                     value={form[f.name] ?? ''}
@@ -277,7 +287,6 @@ export default function CrudPage({
                     ))}
                   </select>
                 ) : f.type === 'textarea' ? (
-                  /* TEXTAREA FIELD */
                   <textarea
                     value={form[f.name] ?? ''}
                     onChange={e =>
@@ -285,7 +294,6 @@ export default function CrudPage({
                     }
                   />
                 ) : (
-                  /* NORMAL INPUT FIELD */
                   <input
                     required={f.required !== false}
                     type={f.type || 'text'}

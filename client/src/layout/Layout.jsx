@@ -1,5 +1,7 @@
+
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import "./Layout.css"
 const links = [
   ["/", "Dashboard", ["superadmin", "admin", "tutor", "student"]],
   ["/overview", "Overview", ["superadmin", "admin", "tutor"]],
@@ -14,28 +16,38 @@ const links = [
   ["/users", "Login accounts (9)", ["superadmin"]],
   ["/account", "My profile (10)", ["superadmin", "admin", "tutor", "student"]],
 ];
+
 export default function Layout() {
-  const { user, logout } = useAuth(),
-    nav = useNavigate();
+  const { user, logout } = useAuth();
+  const nav = useNavigate();
+
+  const allowedLinks = links.filter(x => x[2].includes(user.role));
+
   return (
     <div className="shell">
+
+      {/* DESKTOP SIDEBAR */}
       <aside className="sidebar">
+
         <div className="brand">
           <b>NEXILA</b>
           <small>Student Tracker</small>
         </div>
-        <nav>
-          {links
-            .filter((x) => x[2].includes(user.role))
-            .map(([to, l]) => (
-              <NavLink end={to === "/"} key={to} to={to}>
-                {l}
-              </NavLink>
-            ))}
+
+        {/* Only this menu section scrolls */}
+        <nav className="sidebar-menu">
+          {allowedLinks.map(([to, label]) => (
+            <NavLink end={to === "/"} key={to} to={to}>
+              {label}
+            </NavLink>
+          ))}
         </nav>
+
+        {/* Fixed user information and logout */}
         <div className="sidefoot">
           <b>{user.displayName || user.username}</b>
           <small>{user.role}</small>
+
           <button
             className="secondary full"
             onClick={() => {
@@ -46,29 +58,36 @@ export default function Layout() {
             Log out
           </button>
         </div>
+
       </aside>
+
+      {/* MAIN CONTENT */}
       <main className="main">
+
         <header className="top">
           <div>
             <small>Nexila Technologies</small>
             <h1>Student Tracker</h1>
           </div>
+
           <span>
             {user.displayName || user.username} · {user.role}
           </span>
         </header>
+
         <Outlet />
+
       </main>
+
+      {/* MOBILE BOTTOM NAVIGATION */}
       <nav className="mobile">
-        {links
-          .filter((x) => x[2].includes(user.role))
-          .slice(0, 5)
-          .map(([to, l]) => (
-            <NavLink end={to === "/"} key={to} to={to}>
-              {l}
-            </NavLink>
-          ))}
+        {allowedLinks.map(([to, label]) => (
+          <NavLink end={to === "/"} key={to} to={to}>
+            {label}
+          </NavLink>
+        ))}
       </nav>
+
     </div>
   );
 }

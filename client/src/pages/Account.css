@@ -1,0 +1,134 @@
+
+/* Account page */
+
+.account-page {
+  width: 100%;
+  max-width: 700px;
+}
+
+.account-page > h2 {
+  margin-bottom: 18px;
+}
+
+/* Profile card */
+
+.account-profile {
+  padding: 20px;
+}
+
+.account-profile h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #19366f;
+}
+
+.account-profile p {
+  margin: 0;
+  color: #71809e;
+  font-size: 14px;
+}
+
+/* Password form */
+
+.account-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.account-password-form h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.account-password-form .field {
+  width: 100%;
+}
+
+/* Password input */
+
+.account-password-form .password-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.account-password-form .password-input input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+/* Eye button */
+
+.account-password-form .password-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #64718e;
+
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.account-password-form .password-eye:hover {
+  background: #e8effc;
+}
+
+/* Update button */
+
+.account-password-form button[type="submit"] {
+  width: fit-content;
+  min-width: 155px;
+}
+
+/* Messages */
+
+.account-success {
+  color: #16834a;
+  font-size: 13px;
+  margin: 0;
+}
+
+.account-error {
+  color: #b52d1c;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+  .account-page {
+    max-width: 100%;
+  }
+
+  .account-profile {
+    padding: 15px;
+  }
+
+  .account-password-form {
+    gap: 14px;
+    padding: 15px;
+  }
+
+  .account-password-form button[type="submit"] {
+    width: 100%;
+  }
+}
