@@ -43,6 +43,7 @@ const r = Router();
 
 const admin = allowRoles("superadmin", "admin");
 const superAdmin = allowRoles("superadmin");
+const adminOrTutor = allowRoles("superadmin", "admin", "tutor");
 
 // Authentication required for all routes
 r.use(protect);
@@ -83,7 +84,7 @@ resource("programs", Program);
 
 // ATTENDANCE ROUTES
 r.get("/attendance", asyncHandler(listAttendance));
-r.post("/attendance", admin, asyncHandler(saveAttendance));
+r.post("/attendance", adminOrTutor, asyncHandler(saveAttendance));
 
 // PAYMENT ROUTES
 r.get("/payments", asyncHandler(listPayments));

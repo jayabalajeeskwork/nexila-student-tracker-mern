@@ -1,34 +1,26 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/http';
 import './Batches.css';
 
-
-
 const DAYS = [15, 30, 60, 90, 120, 150, 180];
 
 const WEEKDAY_TIMINGS = [
-  '09:30 – 10:30',
-  '10:30 – 11:30',
-  '11:30 – 12:30',
-  '12:30 – 01:30',
-  '02:00 – 03:00',
-  '03:00 – 04:00',
-  '04:00 – 05:00',
-  '05:00 – 06:00',
-  '06:00 – 07:00',
+  '09:30 – 10:30', '10:30 – 11:30', '11:30 – 12:30',
+  '12:30 – 01:30', '02:00 – 03:00', '03:00 – 04:00',
+  '04:00 – 05:00', '05:00 – 06:00', '06:00 – 07:00',
   '07:00 – 08:00'
 ];
 
 const WEEKEND_TIMINGS = [
-  '09:30 – 12:30',
-  '01:00 – 04:00',
-  '04:30 – 07:30'
+  '09:30 – 12:30', '01:00 – 04:00', '04:30 – 07:30'
 ];
 
 const EMPTY_FORM = {
   program: 'COR',
   suffix: '',
+  monthYear: '',
   domain: '',
   tutor: '',
   scheduleType: 'weekday',
@@ -39,9 +31,7 @@ const EMPTY_FORM = {
 
 const getId = value => {
   if (!value) return '';
-  return String(
-    typeof value === 'object' ? value._id : value
-  );
+  return String(typeof value === 'object' ? value._id : value);
 };
 
 const getDomainCode = domain => {
@@ -64,37 +54,28 @@ const getMonthYear = () => {
   const now = new Date();
 
   const months = [
-    'JAN', 'FEB', 'MAR', 'APR',
-    'MAY', 'JUN', 'JUL', 'AUG',
-    'SEP', 'OCT', 'NOV', 'DEC'
+    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
   ];
 
-  return months[now.getMonth()] +
-    String(now.getFullYear()).slice(-2);
+  return months[now.getMonth()] + String(now.getFullYear()).slice(-2);
 };
 
-const getBatchPrefix = (program, domain, monthYear) => {
-  return `${program}_${getDomainCode(domain)}_${monthYear}_`;
-};
+const getBatchPrefix = (program, domain, monthYear) =>
+  `${program}_${getDomainCode(domain)}_${monthYear}_`;
 
 const getBatchName = (form, domains) => {
-  const domain = domains.find(
-    d => getId(d) === getId(form.domain)
-  );
+  const domain = domains.find(d => getId(d) === getId(form.domain));
 
-  const prefix = getBatchPrefix(
+  return getBatchPrefix(
     form.program,
     domain,
     form.monthYear || getMonthYear()
-  );
-
-  return prefix + String(form.suffix).padStart(3, '0');
+  ) + String(form.suffix).padStart(3, '0');
 };
 
 const parseBatchName = name => {
-  const match = /^[A-Z0-9]{2,5}_[A-Z0-9]+_([A-Z]{3}\d{2})_(\d{1,3})$/.exec(
-    name || ''
-  );
+  const match = /^[A-Z0-9]{2,5}_[A-Z0-9]+_([A-Z]{3}\d{2})_(\d{1,3})$/.exec(name || '');
 
   return match
     ? { monthYear: match[1], suffix: match[2] }
@@ -117,77 +98,64 @@ const addDays = (date, days) => {
 const formatDate = date => {
   if (!date) return '—';
 
-  return new Date(date + 'T00:00:00').toLocaleDateString(
-    'en-IN',
-    {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    }
-  );
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
 };
 
-const getSchedule = batch => {
-  return (
-    (batch.scheduleType === 'weekday'
-      ? 'Mon–Fri'
-      : 'Sat–Sun') +
-    ' · ' +
-    (batch.timing || 'No timing')
-  );
-};
-
-
+const getSchedule = batch =>
+  `${batch.scheduleType === 'weekday' ? 'Mon–Fri' : 'Sat–Sun'} · ${batch.timing || 'No timing'}`;
 
 export default function Batches() {
   const [batches, setBatches] = useState([]);
   const [domains, setDomains] = useState([]);
   const [tutors, setTutors] = useState([]);
   const [students, setStudents] = useState([]);
+  const [programs, setPrograms] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const [statusFilter, setStatusFilter] = useState('active');
-
-
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
+
   const [selectedBatch, setSelectedBatch] = useState(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const [programs, setPrograms] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-const [searchParams, setSearchParams] = useSearchParams();
-const navigate = useNavigate();
-const programFilter = searchParams.get('program') || 'all';
+  const programFilter = searchParams.get('program') || 'all';
+  const batchFromUrl = searchParams.get('batch');
 
-  // Load all required data
   async function loadData() {
     setLoading(true);
     setError('');
 
     try {
- const [
-  batchRes,
-  domainRes,
-  tutorRes,
-  studentRes,
-  programRes
-] = await Promise.all([
-  api.get('/batches'),
-  api.get('/domains'),
-  api.get('/tutors'),
-  api.get('/students'),
-  api.get('/programs')
-]);
+      const [
+        batchRes,
+        domainRes,
+        tutorRes,
+        studentRes,
+        programRes
+      ] = await Promise.all([
+        api.get('/batches'),
+        api.get('/domains'),
+        api.get('/tutors'),
+        api.get('/students'),
+        api.get('/programs')
+      ]);
 
-setBatches(batchRes.data);
-setDomains(domainRes.data);
-setTutors(tutorRes.data);
-setStudents(studentRes.data);
-setPrograms(programRes.data);
+      setBatches(batchRes.data);
+      setDomains(domainRes.data);
+      setTutors(tutorRes.data);
+      setStudents(studentRes.data);
+      setPrograms(programRes.data);
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -202,7 +170,19 @@ setPrograms(programRes.data);
     loadData();
   }, []);
 
-  // Lookup helpers
+  // Open the batch automatically when its ID exists in the URL.
+  useEffect(() => {
+    if (!batchFromUrl || batches.length === 0) return;
+
+    const batch = batches.find(
+      b => String(b._id) === String(batchFromUrl)
+    );
+
+    if (batch) {
+      setSelectedBatch(batch);
+    }
+  }, [batchFromUrl, batches]);
+
   const findDomain = id =>
     domains.find(d => getId(d) === getId(id));
 
@@ -215,11 +195,9 @@ setPrograms(programRes.data);
   const getTutorName = id =>
     findTutor(id)?.name || 'No tutor';
 
-  const getProgramName = code => {
-  return programs.find(p => p.code === code)?.name || code || 'Course';
-};
+  const getProgramName = code =>
+    programs.find(p => p.code === code)?.name || code || 'Course';
 
-  // Only tutors assigned to the selected domain
   const availableTutors = useMemo(() => {
     if (!form.domain) return [];
 
@@ -230,15 +208,12 @@ setPrograms(programRes.data);
     );
   }, [tutors, form.domain]);
 
-  // Students belonging to a batch
-  const getBatchStudents = batchId => {
-    return students.filter(s =>
+  const getBatchStudents = batchId =>
+    students.filter(s =>
       getId(s.batch) === getId(batchId) ||
       getId(s.batchId) === getId(batchId)
     );
-  };
 
-  // Filter batches
   const filteredBatches = batches.filter(batch => {
     const statusMatch =
       statusFilter === 'all' ||
@@ -253,23 +228,21 @@ setPrograms(programRes.data);
     return statusMatch && programMatch;
   });
 
-  // Open add form
- function openAdd() {
-  setForm({
-    ...EMPTY_FORM,
-    program: programFilter !== 'all'
-      ? programFilter
-      : programs[0]?.code || 'COR',
-    startDate: new Date().toLocaleDateString('en-CA')
-  });
+  function openAdd() {
+    setForm({
+      ...EMPTY_FORM,
+      program: programFilter !== 'all'
+        ? programFilter
+        : programs[0]?.code || 'COR',
+      startDate: new Date().toLocaleDateString('en-CA')
+    });
 
-  setSelectedBatch(null);
-  setEditing(false);
-  setAdding(true);
-  setError('');
-}
+    setSelectedBatch(null);
+    setEditing(false);
+    setAdding(true);
+    setError('');
+  }
 
-  // Open edit form
   function openEdit(batch) {
     const parsed = parseBatchName(batch.name);
 
@@ -297,24 +270,20 @@ setPrograms(programRes.data);
     setError('');
   }
 
-  // Update form values
   function updateForm(name, value) {
-    setForm(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setForm(prev => ({ ...prev, [name]: value }));
   }
 
-  // Save new or edited batch
   async function saveBatch(e) {
     e.preventDefault();
     setError('');
 
-    try {
-      const name = getBatchName(form, domains);
+    const wasEditing = editing;
+    const currentBatch = selectedBatch;
 
+    try {
       const payload = {
-        name,
+        name: getBatchName(form, domains),
         program: form.program,
         domain: form.domain,
         tutor: form.tutor || null,
@@ -324,17 +293,21 @@ setPrograms(programRes.data);
         durationDays: Number(form.durationDays)
       };
 
-      if (editing && selectedBatch) {
-        await api.put(
-          `/batches/${selectedBatch._id}`,
-          payload
-        );
+      if (wasEditing && currentBatch) {
+        await api.put(`/batches/${currentBatch._id}`, payload);
       } else {
         await api.post('/batches', payload);
       }
 
       closeForm();
       await loadData();
+
+      if (wasEditing && currentBatch) {
+        setSelectedBatch(prev => prev
+          ? { ...prev, ...payload }
+          : prev
+        );
+      }
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -343,12 +316,11 @@ setPrograms(programRes.data);
     }
   }
 
-  // Change batch status
   async function toggleStatus(batch) {
     const nextStatus =
       batch.status === 'active' ? 'completed' : 'active';
 
-    if (!confirm(
+    if (!window.confirm(
       nextStatus === 'completed'
         ? 'Mark this batch as completed?'
         : 'Reopen this batch?'
@@ -369,12 +341,9 @@ setPrograms(programRes.data);
 
       await loadData();
 
-      if (selectedBatch?._id === batch._id) {
-        setSelectedBatch(prev => ({
-          ...prev,
-          status: nextStatus
-        }));
-      }
+      setSelectedBatch(prev =>
+        prev ? { ...prev, status: nextStatus } : prev
+      );
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -383,7 +352,6 @@ setPrograms(programRes.data);
     }
   }
 
-  // Change tutor from batch details
   async function changeTutor(batch, tutorId) {
     try {
       await api.put(`/batches/${batch._id}`, {
@@ -400,10 +368,9 @@ setPrograms(programRes.data);
 
       await loadData();
 
-      setSelectedBatch(prev => ({
-        ...prev,
-        tutor: tutorId || null
-      }));
+      setSelectedBatch(prev =>
+        prev ? { ...prev, tutor: tutorId || null } : prev
+      );
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -412,11 +379,22 @@ setPrograms(programRes.data);
     }
   }
 
-  // Selected batch detail view
+  // Open the SAME student profile used by Students.jsx.
+  function openStudent(student) {
+    const batchId =
+      getId(student.batch) ||
+      getId(selectedBatch);
+
+    navigate(
+      `/students?student=${student._id}&fromBatch=${batchId}`
+    );
+  }
+
+  // BATCH DETAIL SCREEN
   if (selectedBatch) {
-    const batch = batches.find(
-      b => b._id === selectedBatch._id
-    ) || selectedBatch;
+    const batch =
+      batches.find(b => b._id === selectedBatch._id) ||
+      selectedBatch;
 
     const batchStudents = getBatchStudents(batch._id);
 
@@ -433,6 +411,12 @@ setPrograms(programRes.data);
           onClick={() => {
             setSelectedBatch(null);
             setError('');
+
+            setSearchParams(
+              programFilter === 'all'
+                ? {}
+                : { program: programFilter }
+            );
           }}
         >
           ‹ All batches
@@ -441,70 +425,45 @@ setPrograms(programRes.data);
         <div className="batch-detail-head">
           <div>
             <h2>{batch.name}</h2>
+
             <p className="muted">
               {getProgramName(batch.program)} ·{' '}
               {getDomainName(batch.domain)} ·{' '}
               {getTutorName(batch.tutor)}
             </p>
+
+            <p className="muted">
+              {getSchedule(batch)} · Starts {formatDate(batch.startDate)} · Due{' '}
+              {formatDate(addDays(batch.startDate, batch.durationDays))}
+            </p>
           </div>
 
-          <button
-            onClick={() => openEdit(batch)}
-          >
+          <button onClick={() => openEdit(batch)}>
             Edit batch
           </button>
         </div>
 
         {error && <p className="error">{error}</p>}
 
-        <div className="card batch-info">
-          <div>
-            <span className="muted">Schedule</span>
-            <strong>{getSchedule(batch)}</strong>
-          </div>
-
-          <div>
-            <span className="muted">Start date</span>
-            <strong>{formatDate(batch.startDate)}</strong>
-          </div>
-
-          <div>
-            <span className="muted">Duration</span>
-            <strong>{batch.durationDays} days</strong>
-          </div>
-
-          <div>
-            <span className="muted">Due date</span>
-            <strong>
-              {formatDate(
-                addDays(batch.startDate, batch.durationDays)
-              )}
-            </strong>
-          </div>
-
-          <div>
-            <span className="muted">Status</span>
-            <strong className={
+        <div className="card">
+          <div className="row between">
+            <span className={
               batch.status === 'active'
                 ? 'batch-active-text'
                 : 'batch-done-text'
             }>
-              {batch.status === 'active'
-                ? 'Active'
-                : 'Completed'}
-            </strong>
-          </div>
-        </div>
+              {batch.status === 'active' ? 'Active' : 'Completed'}
+            </span>
 
-        <div className="batch-detail-actions">
-          <button
-            className="secondary"
-            onClick={() => toggleStatus(batch)}
-          >
-            {batch.status === 'active'
-              ? 'Mark completed'
-              : 'Reopen batch'}
-          </button>
+            <button
+              className="secondary"
+              onClick={() => toggleStatus(batch)}
+            >
+              {batch.status === 'active'
+                ? 'Mark completed'
+                : 'Reopen batch'}
+            </button>
+          </div>
         </div>
 
         <div className="card">
@@ -512,9 +471,7 @@ setPrograms(programRes.data);
 
           <select
             value={getId(batch.tutor)}
-            onChange={e =>
-              changeTutor(batch, e.target.value)
-            }
+            onChange={e => changeTutor(batch, e.target.value)}
           >
             <option value="">No tutor assigned</option>
 
@@ -531,32 +488,49 @@ setPrograms(programRes.data);
         </div>
 
         {batchStudents.length ? (
-          <div className="card table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Student name</th>
-                  <th>Phone</th>
-                  <th>Parent phone</th>
-                  <th>Total fee</th>
-                </tr>
-              </thead>
+          <div className="batch-list">
+            {batchStudents.map(student => {
+              const domain = findDomain(batch.domain);
 
-              <tbody>
-                {batchStudents.map(s => (
-                  <tr key={s._id}>
-                    <td>{s.name}</td>
-                    <td>{s.phone || '—'}</td>
-                    <td>{s.parentPhone || s.parent || '—'}</td>
-                    <td>
-                      ₹{Number(
-                        s.totalFee ?? s.fee ?? 0
-                      ).toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              const topicCount = (domain?.modules || []).reduce(
+                (total, module) =>
+                  total + (module.syllabus || []).length,
+                0
+              );
+
+              return (
+                <div
+                  className="card batch-card"
+                  key={student._id}
+                  onClick={() => openStudent(student)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      openStudent(student);
+                    }
+                  }}
+                >
+                  <div className="batch-card-top">
+                    <strong>{student.name}</strong>
+                    <span className="muted">›</span>
+                  </div>
+
+                  <p className="muted">
+                    {getProgramName(
+                      student.program || batch.program
+                    )} · {getDomainName(batch.domain)} · {batch.name}
+                  </p>
+
+                  <p className="muted">
+                    {topicCount} syllabus topics ·{' '}
+                    {student.isCompleted
+                      ? 'Course completed'
+                      : 'In progress'}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="card empty">
@@ -581,36 +555,36 @@ setPrograms(programRes.data);
     );
   }
 
+  // BATCH LIST SCREEN
   return (
     <section className="batches-page">
+      <div className="pagehead batches-header">
+        <div className="batches-heading">
+          <button
+            type="button"
+            className="back-link"
+            onClick={() => navigate('/programs')}
+          >
+            ← Back to Programs
+          </button>
 
-     <div className="pagehead batches-header">
-  <div className="batches-heading">
-    <button
-      type="button"
-      className="back-link"
-      onClick={() => navigate('/programs')}
-    >
-      ← Back to Programs
-    </button>
+          <h2>Batches ({filteredBatches.length})</h2>
+        </div>
 
-    <h2>Batches</h2>
-  </div>
-
-  <button onClick={openAdd}>
-    + Add Batch
-  </button>
-</div>
+        <button onClick={openAdd}>
+          + Add Batch
+        </button>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
-      {/* Add batch form */}
       {adding && (
         <BatchForm
           form={form}
           updateForm={updateForm}
           domains={domains}
           availableTutors={availableTutors}
+          programs={programs}
           editing={false}
           onSave={saveBatch}
           onClose={closeForm}
@@ -618,7 +592,6 @@ setPrograms(programRes.data);
         />
       )}
 
-      {/* Filters */}
       <div className="batch-filters">
         <div className="batch-status-filter">
           {[
@@ -628,9 +601,7 @@ setPrograms(programRes.data);
           ].map(([value, label]) => (
             <button
               key={value}
-              className={
-                statusFilter === value ? 'selected' : ''
-              }
+              className={statusFilter === value ? 'selected' : ''}
               onClick={() => setStatusFilter(value)}
             >
               {label}
@@ -639,30 +610,31 @@ setPrograms(programRes.data);
         </div>
 
         <select
-  value={programFilter}
-  onChange={e => {
-    const value = e.target.value;
+          value={programFilter}
+          onChange={e => {
+            const value = e.target.value;
 
-    if (value === 'all') {
-      setSearchParams({});
-    } else {
-      setSearchParams({ program: value });
-    }
-  }}
->
-  <option value="all">All programs</option>
+            setSearchParams(
+              value === 'all'
+                ? {}
+                : { program: value }
+            );
+          }}
+        >
+          <option value="all">All program types</option>
 
-  {programs.map(p => (
-    <option key={p._id} value={p.code}>
-      {p.name}
-    </option>
-  ))}
-</select>
+          {programs.map(p => (
+            <option key={p._id} value={p.code}>
+              {p.name}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Batch cards */}
       {loading ? (
-        <div className="card empty">Loading batches...</div>
+        <div className="card empty">
+          Loading batches...
+        </div>
       ) : filteredBatches.length ? (
         <div className="batch-list">
           {filteredBatches.map(batch => {
@@ -672,7 +644,30 @@ setPrograms(programRes.data);
               <div
                 className="card batch-card"
                 key={batch._id}
-                onClick={() => setSelectedBatch(batch)}
+                onClick={() => {
+                  setSelectedBatch(batch);
+
+                  setSearchParams({
+                    ...(programFilter !== 'all'
+                      ? { program: programFilter }
+                      : {}),
+                    batch: batch._id
+                  });
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    setSelectedBatch(batch);
+
+                    setSearchParams({
+                      ...(programFilter !== 'all'
+                        ? { program: programFilter }
+                        : {}),
+                      batch: batch._id
+                    });
+                  }
+                }}
               >
                 <div className="batch-card-top">
                   <strong>{batch.name}</strong>
@@ -689,14 +684,16 @@ setPrograms(programRes.data);
                 </div>
 
                 <p className="muted">
-                  {getProgramName(batch.program)} ·{' '}
-                  {getDomainName(batch.domain)} ·{' '}
-                  {getTutorName(batch.tutor)}
-                </p>
+  {getSchedule(batch)} · {count} students
+</p>
 
-                <p className="muted">
-                  {getSchedule(batch)} · {count} students
-                </p>
+<p className="muted">
+  {formatDate(batch.startDate)} - {formatDate(addDays(batch.startDate, batch.durationDays))}
+</p>
+
+<p className="muted">
+   Duration: {batch.durationDays} days
+</p>
               </div>
             );
           })}
@@ -710,13 +707,12 @@ setPrograms(programRes.data);
   );
 }
 
-// Batch add/edit form
 function BatchForm({
   form,
   updateForm,
   domains,
   availableTutors,
-  programs,
+  programs = [],
   editing,
   onSave,
   onClose,
@@ -742,7 +738,8 @@ function BatchForm({
     form.domain &&
     form.startDate &&
     form.timing &&
-    form.durationDays;
+    form.durationDays &&
+    form.program;
 
   return (
     <div className="card batch-form-card">
@@ -759,23 +756,25 @@ function BatchForm({
       </div>
 
       <form onSubmit={onSave} className="batch-form">
+        <label className="field">
+          Program
 
-      <label className="field">
-  Program
+          <select
+            required
+            value={form.program}
+            onChange={e =>
+              updateForm('program', e.target.value)
+            }
+          >
+            <option value="">Choose program</option>
 
-  <select
-    value={form.program}
-    onChange={e =>
-      updateForm('program', e.target.value)
-    }
-  >
-    {programs.map(p => (
-      <option key={p._id} value={p.code}>
-        {p.name}
-      </option>
-    ))}
-  </select>
-</label>
+            {programs.map(p => (
+              <option key={p._id} value={p.code}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="field batch-name-field">
           Batch name
@@ -792,6 +791,7 @@ function BatchForm({
               inputMode="numeric"
               maxLength={3}
               placeholder="001"
+              required
               value={form.suffix}
               onChange={e =>
                 updateForm(
@@ -833,7 +833,7 @@ function BatchForm({
               updateForm('tutor', e.target.value)
             }
           >
-            <option value="">Choose tutor</option>
+            <option value="">No tutor assigned</option>
 
             {availableTutors.map(t => (
               <option key={t._id} value={t._id}>
@@ -933,11 +933,13 @@ function BatchForm({
         </label>
 
         {error && (
-          <p className="error batch-form-error">{error}</p>
+          <p className="error batch-form-error">
+            {error}
+          </p>
         )}
 
         <div className="batch-form-actions">
-          <button disabled={!valid}>
+          <button type="submit" disabled={!valid}>
             {editing ? 'Save changes' : 'Save batch'}
           </button>
 

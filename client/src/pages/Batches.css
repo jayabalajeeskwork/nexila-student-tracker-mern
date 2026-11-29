@@ -318,3 +318,147 @@
     font-size: 22px;
   }
 }
+
+
+.batch-card {
+  cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.batch-card:hover {
+  background: #f7f9ff;
+  transform: translateY(-1px);
+}
+
+.batch-back,
+.back-link {
+  background: transparent;
+  color: #315fc7;
+  padding: 8px 0;
+  min-height: auto;
+  font-weight: 700;
+}
+
+.batch-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.batch-detail-head h2 {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.batch-detail-head p {
+  margin: 5px 0;
+}
+
+.batch-students-heading {
+  margin: 22px 0 12px;
+}
+
+.batch-students-heading h3 {
+  margin: 0;
+}
+
+.batch-active-text {
+  color: #16834b;
+  font-weight: 700;
+}
+
+.batch-done-text {
+  color: #71809e;
+  font-weight: 700;
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 20px;
+  background: #e8edf6;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #3c6cde;
+}
+
+.batch-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.batch-form-heading,
+.batch-form-actions,
+.batch-form-error,
+.batch-name-field,
+.batch-schedule-field {
+  grid-column: 1 / -1;
+}
+
+.batch-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.batch-name-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.batch-name-input span {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.batch-schedule-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.batch-schedule-options button {
+  background: #e8effc;
+  color: #24395f;
+}
+
+.batch-schedule-options button.selected {
+  background: #315fc7;
+  color: white;
+}
+
+.batch-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 650px) {
+  .batch-detail-head {
+    flex-direction: column;
+  }
+
+  .batch-form {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-form-heading,
+  .batch-form-actions,
+  .batch-form-error,
+  .batch-name-field,
+  .batch-schedule-field {
+    grid-column: 1;
+  }
+
+  .batch-name-input {
+    flex-wrap: wrap;
+  }
+}

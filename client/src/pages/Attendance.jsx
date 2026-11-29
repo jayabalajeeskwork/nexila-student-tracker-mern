@@ -1,2 +1,441 @@
-import{useEffect,useState}from'react';import api from'../api/http';import{today}from'../utils/helpers';
-export default function Attendance(){const[b,B]=useState([]),[batch,Q]=useState(''),[date,D]=useState(today()),[students,S]=useState([]),[marks,M]=useState({}),[history,H]=useState([]),[msg,G]=useState('');async function load(){const[x,y]=await Promise.all([api.get('/batches'),api.get('/attendance')]);B(x.data);H(y.data);if(!batch&&x.data[0])Q(x.data[0]._id)}useEffect(()=>{load().catch(()=>{})},[]);useEffect(()=>{if(batch)api.get('/students').then(r=>{const a=r.data.filter(s=>(s.batch?._id||s.batch)===batch);S(a);M(Object.fromEntries(a.map(s=>[s._id,true])))})},[batch]);async function save(){try{await api.post('/attendance',{date,batch,records:students.map(s=>({student:s._id,present:!!marks[s._id]}))});G('Attendance saved');load()}catch(e){G(e.response?.data?.message||'Save failed')}}return <section><h2>Attendance</h2><div className="card formgrid"><label className="field">Batch<select value={batch} onChange={e=>Q(e.target.value)}>{b.map(x=><option key={x._id} value={x._id}>{x.name}</option>)}</select></label><label className="field">Date<input type="date" value={date} onChange={e=>D(e.target.value)}/></label></div><div className="card"><h3>Mark attendance</h3>{students.map(s=><label className="checkrow" key={s._id}><span>{s.name} · {s.phone}</span><select value={marks[s._id]?'present':'absent'} onChange={e=>M(v=>({...v,[s._id]:e.target.value==='present'}))}><option value="present">Present</option><option value="absent">Absent</option></select></label>)}{!students.length&&<p className="muted">No students in this batch.</p>}<button disabled={!batch||!students.length} onClick={save}>Save attendance</button>{msg&&<p>{msg}</p>}</div><div className="card"><h3>Attendance history</h3>{history.map(x=><p key={x._id}>{x.date} · {x.batch?.name} · {x.records.filter(r=>r.present).length}/{x.records.length} present</p>)}</div></section>}
+
+import { useEffect, useMemo, useState } from "react";
+import api from "../api/http";
+import { today } from "../utils/helpers";
+import "./Attendance.css";
+
+function yesterday() {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function formatDate(date) {
+  if (!date) return "";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
+function getBatchId(value) {
+  return String(value?._id || value || "");
+}
+
+export default function Attendance() {
+  const [batches, setBatches] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [history, setHistory] = useState([]);
+
+  const [date, setDate] = useState(today());
+  const [selectedBatch, setSelectedBatch] = useState(null);
+  const [marks, setMarks] = useState({});
+
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function loadData() {
+    try {
+      const [batchRes, studentRes, attendanceRes] = await Promise.all([
+        api.get("/batches"),
+        api.get("/students"),
+        api.get("/attendance"),
+      ]);
+
+      setBatches(batchRes.data);
+      setStudents(studentRes.data);
+      setHistory(attendanceRes.data);
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message || "Unable to load attendance"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  function getRecord(batchId, selectedDate) {
+    return history.find(
+      (item) =>
+        getBatchId(item.batch) === String(batchId) &&
+        item.date === selectedDate
+    );
+  }
+
+  function getMarks(batchId, selectedDate) {
+    const record = getRecord(batchId, selectedDate);
+    const result = {};
+
+    record?.records?.forEach((item) => {
+      const studentId = getBatchId(item.student);
+
+      result[studentId] = item.present ? "present" : "absent";
+    });
+
+    return result;
+  }
+
+  const batchStudents = useMemo(() => {
+    if (!selectedBatch) return [];
+
+    return students.filter(
+      (student) =>
+        getBatchId(student.batch) === String(selectedBatch._id)
+    );
+  }, [students, selectedBatch]);
+
+  function changeDate(newDate) {
+    setDate(newDate);
+    setMessage("");
+
+    if (selectedBatch) {
+      setMarks(getMarks(selectedBatch._id, newDate));
+    }
+  }
+
+  function openBatch(batch) {
+    setSelectedBatch(batch);
+    setMarks(getMarks(batch._id, date));
+    setMessage("");
+  }
+
+  function backToBatches() {
+    setSelectedBatch(null);
+    setMarks({});
+    setMessage("");
+  }
+
+  
+async function markAttendance(studentId, value) {
+  if (!selectedBatch || savingId) return;
+
+  const previousMarks = { ...marks };
+
+  const updatedMarks = {
+    ...marks,
+    [studentId]: value,
+  };
+
+  setMarks(updatedMarks);
+  setSavingId(studentId);
+  setMessage("");
+
+  try {
+    await api.post("/attendance", {
+      date,
+      batch: selectedBatch._id,
+      student: studentId,
+      present: value === "present",
+    });
+
+    await loadData();
+    setMessage("Attendance updated successfully");
+  } catch (error) {
+    console.error("Attendance Error:", error);
+    console.error("Backend Response:", error.response?.data);
+
+    setMarks(previousMarks);
+
+    setMessage(
+      error.response?.data?.message ||
+      error.message ||
+      "Unable to update attendance"
+    );
+  } finally {
+    setSavingId("");
+  }
+}
+
+
+  const batchSummary = useMemo(() => {
+    return batches.map((batch) => {
+      const record = getRecord(batch._id, date);
+      const records = record?.records || [];
+
+      const present = records.filter(
+        (item) => item.present === true
+      ).length;
+
+      const absent = records.filter(
+        (item) => item.present === false
+      ).length;
+
+      const total = students.filter(
+        (student) => getBatchId(student.batch) === String(batch._id)
+      ).length;
+
+      return {
+        ...batch,
+        present,
+        absent,
+        notMarked: Math.max(0, total - present - absent),
+        total,
+      };
+    });
+  }, [batches, students, history, date]);
+
+  const historyDates = [
+    ...new Set(history.map((item) => item.date)),
+  ].sort((a, b) => b.localeCompare(a));
+
+  if (loading) {
+    return (
+      <section className="attendance-page">
+        <p>Loading attendance...</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="attendance-page">
+      {!selectedBatch ? (
+        <>
+          <div className="attendance-heading">
+            <div>
+              <h2>Attendance</h2>
+              <p>Manage daily student attendance</p>
+            </div>
+
+            <button
+              className="attendance-history-btn"
+              onClick={() =>
+                document
+                  .getElementById("attendance-history")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              History
+            </button>
+          </div>
+
+          <div className="attendance-date-card">
+            <div className="attendance-date-options">
+              <button
+                className={date === today() ? "selected" : ""}
+                onClick={() => changeDate(today())}
+              >
+                Today · {formatDate(today())}
+              </button>
+
+              <button
+                className={date === yesterday() ? "selected" : ""}
+                onClick={() => changeDate(yesterday())}
+              >
+                Yesterday · {formatDate(yesterday())}
+              </button>
+            </div>
+
+            <label>
+              Choose another date
+              <input
+                type="date"
+                value={date}
+                max={today()}
+                onChange={(e) => changeDate(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="attendance-section-title">
+            <h3>Batches</h3>
+            <span>{batchSummary.length} batches</span>
+          </div>
+
+          {batchSummary.length ? (
+            <div className="attendance-batch-list">
+              {batchSummary.map((batch) => (
+                <button
+                  type="button"
+                  className="attendance-batch-card"
+                  key={batch._id}
+                  onClick={() => openBatch(batch)}
+                >
+                  <div className="attendance-batch-top">
+                    <strong>{batch.name}</strong>
+                    <span>{batch.total} students →</span>
+                  </div>
+
+                  <div className="attendance-counts">
+                    <span className="attendance-count present">
+                      {batch.present} Present
+                    </span>
+
+                    <span className="attendance-count absent">
+                      {batch.absent} Absent
+                    </span>
+
+                    <span className="attendance-count unmarked">
+                      {batch.notMarked} Not marked
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="attendance-empty">No batches available.</div>
+          )}
+
+          <div className="attendance-history-card" id="attendance-history">
+            <h3>Attendance History</h3>
+
+            {historyDates.length ? (
+              historyDates.map((historyDate) => {
+                const dayRecords = history.filter(
+                  (item) => item.date === historyDate
+                );
+
+                return (
+                  <div className="attendance-history-day" key={historyDate}>
+                    <strong>{historyDate}</strong>
+
+                    {dayRecords.map((item) => (
+                      <div className="attendance-history-row" key={item._id}>
+                        <span>{item.batch?.name || "Batch"}</span>
+                        <span>
+                          {item.records.filter((r) => r.present).length}
+                          {" present · "}
+                          {item.records.filter((r) => !r.present).length}
+                          {" absent"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })
+            ) : (
+              <p className="attendance-muted">No attendance history yet.</p>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <button
+            className="attendance-back-btn"
+            onClick={backToBatches}
+          >
+            ← All batches
+          </button>
+
+          <div className="attendance-heading attendance-detail-heading">
+            <div>
+              <h2>{selectedBatch.name}</h2>
+              <p>{batchStudents.length} students</p>
+            </div>
+          </div>
+
+          <div className="attendance-date-card">
+            <div className="attendance-date-options">
+              <button
+                className={date === today() ? "selected" : ""}
+                onClick={() => changeDate(today())}
+              >
+                Today · {formatDate(today())}
+              </button>
+
+              <button
+                className={date === yesterday() ? "selected" : ""}
+                onClick={() => changeDate(yesterday())}
+              >
+                Yesterday · {formatDate(yesterday())}
+              </button>
+            </div>
+
+            <label>
+              Attendance date
+              <input
+                type="date"
+                value={date}
+                max={today()}
+                onChange={(e) => changeDate(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="attendance-section-title">
+            <h3>Students</h3>
+            <span>{formatDate(date)}</span>
+          </div>
+
+          {batchStudents.length ? (
+            <div className="attendance-student-list">
+              {batchStudents.map((student) => {
+                const value = marks[student._id] || "";
+                const isSaving = savingId === student._id;
+
+                return (
+                  <div
+                    className="attendance-student-card"
+                    key={student._id}
+                  >
+                    <div className="attendance-student-info">
+                      <div>
+                        <strong>{student.name}</strong>
+                        <p>{student.phone}</p>
+                      </div>
+
+                      <span
+                        className={`attendance-status ${
+                          value || "unmarked"
+                        }`}
+                      >
+                        {isSaving
+                          ? "Saving..."
+                          : value === "present"
+                          ? "Present"
+                          : value === "absent"
+                          ? "Absent"
+                          : "Not marked"}
+                      </span>
+                    </div>
+
+                    <div className="attendance-mark-buttons">
+                      <button
+                        type="button"
+                        className={`mark-present ${
+                          value === "present" ? "active" : ""
+                        }`}
+                        disabled={!!savingId}
+                        onClick={() =>
+                          markAttendance(student._id, "present")
+                        }
+                      >
+                        ✓ Present
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`mark-absent ${
+                          value === "absent" ? "active" : ""
+                        }`}
+                        disabled={!!savingId}
+                        onClick={() =>
+                          markAttendance(student._id, "absent")
+                        }
+                      >
+                        ✕ Absent
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="attendance-empty">
+              No students in this batch.
+            </div>
+          )}
+
+          {message && (
+            <p className="attendance-message">{message}</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

@@ -1,43 +1,92 @@
+
 import Attendance from "../models/Attendance.js";
 import Student from "../models/Student.js";
 import { httpError } from "../utils/asyncHandler.js";
+
+// GET ATTENDANCE
 export async function listAttendance(req, res) {
-  const f = {};
-  if (req.query.batch) f.batch = req.query.batch;
-  if (req.query.from || req.query.to)
-    f.date = {
+  const filter = {};
+
+  if (req.query.batch) {
+    filter.batch = req.query.batch;
+  }
+
+  if (req.query.from || req.query.to) {
+    filter.date = {
       ...(req.query.from ? { $gte: req.query.from } : {}),
       ...(req.query.to ? { $lte: req.query.to } : {}),
     };
-  res.json(
-    await Attendance.find(f)
-      .populate("batch")
-      .populate("records.student")
-      .sort({ date: -1 }),
-  );
+  }
+
+  const attendance = await Attendance.find(filter)
+    .populate("batch")
+    .populate("records.student")
+    .sort({ date: -1 });
+
+  res.json(attendance);
 }
+
+// AUTO SAVE SINGLE STUDENT ATTENDANCE
 export async function saveAttendance(req, res) {
-  const { date, batch, records } = req.body;
-  if (!date || !batch || !Array.isArray(records))
-    throw httpError(400, "Date, batch and records are required");
-  const ids = records.map((x) => x.student);
-  const valid = await Student.find({ _id: { $in: ids }, batch });
-  if (valid.length !== records.length)
+  const { date, batch, student, present } = req.body;
+
+  // Validate request
+  if (!date || !batch || !student || typeof present !== "boolean") {
     throw httpError(
       400,
-      "Every attendance student must belong to the selected batch",
+      "Date, batch, student and present are required"
     );
-  const doc = await Attendance.findOneAndUpdate(
-    { date, batch },
-    {
-      records: records.map((x) => ({
-        student: x.student,
-        present: !!x.present,
-      })),
-    },
-    { new: true, upsert: true, runValidators: true },
-  )
-    .populate("batch")
-    .populate("records.student");
-  res.json(doc);
+  }
+
+  // Check student belongs to selected batch
+  const validStudent = await Student.findOne({
+    _id: student,
+    batch: batch,
+  });
+
+  if (!validStudent) {
+    throw httpError(400, "Student does not belong to this batch");
+  }
+
+  // Find attendance document
+  let attendance = await Attendance.findOne({
+    date,
+    batch,
+  });
+
+  // Create document if first attendance
+  if (!attendance) {
+    attendance = new Attendance({
+      date,
+      batch,
+      records: [],
+    });
+  }
+
+  // Find existing student record
+  const existingRecord = attendance.records.find(
+    (record) => String(record.student) === String(student)
+  );
+
+  if (existingRecord) {
+    // Update existing attendance
+    existingRecord.present = present;
+  } else {
+    // Add new attendance
+    attendance.records.push({
+      student,
+      present,
+    });
+  }
+
+  await attendance.save();
+
+  await attendance.populate("batch");
+  await attendance.populate("records.student");
+
+  res.json({
+    success: true,
+    message: "Attendance updated successfully",
+    attendance,
+  });
 }

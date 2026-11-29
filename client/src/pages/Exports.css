@@ -1,0 +1,97 @@
+
+.export-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.export-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.export-card > p {
+  margin: 0 0 15px;
+  line-height: 1.6;
+}
+
+.export-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 15px;
+  color: #71809e;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.export-counts strong {
+  color: #43516d;
+  font-weight: 700;
+}
+
+.export-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.export-tabs button {
+  min-height: 36px;
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+.export-csv-text {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  background: #f8faff;
+  border: 1px solid #dbe3f3;
+  border-radius: 9px;
+  padding: 13px;
+  color: #43516d;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.export-actions {
+  margin-top: 13px;
+  flex-wrap: wrap;
+}
+
+.export-error {
+  background: #fff0ed;
+  color: #b52d1c;
+  border: 1px solid #f4d2cb;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .export-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .export-tabs button {
+    width: 100%;
+  }
+
+  .export-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .export-actions button {
+    width: 100%;
+  }
+
+  .export-counts {
+    font-size: 12px;
+  }
+}
