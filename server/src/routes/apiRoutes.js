@@ -3,7 +3,9 @@ import { Router } from "express";
 
 import { protect, allowRoles } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-
+import {
+  getStudentAttendance,
+} from "../controllers/studentAttendanceController.js";
 import {
   list,
   create,
@@ -126,5 +128,10 @@ r.delete("/payments/:id", admin, asyncHandler(remove(Payment)));
 r.get("/users", superAdmin, asyncHandler(users));
 r.post("/users", superAdmin, asyncHandler(addUser));
 r.put("/users/:id", superAdmin, asyncHandler(editUser));
-
+// STUDENT PERSONAL ATTENDANCE
+r.get(
+  "/student-attendance",
+  allowRoles("student"),
+  asyncHandler(getStudentAttendance)
+);
 export default r;

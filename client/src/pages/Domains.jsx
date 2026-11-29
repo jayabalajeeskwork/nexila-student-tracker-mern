@@ -2,7 +2,7 @@
 import { useAuth } from "../context/AuthContext.jsx";
 import AdminDomains from "./admin/AdminDomains.jsx";
 import TutorDomains from "./tutor/TutorDomains.jsx";
-// import StudentStudents from "./StudentStudents";
+import StudentDomains from "./student/StudentDomains.jsx";
 
 export default function Batches() {
   const { user } = useAuth();
@@ -15,8 +15,8 @@ export default function Batches() {
     case "tutor":
       return <TutorDomains />;
 
-    // case "student":
-    //   return <StudentStudents />;
+    case "student":
+      return <StudentDomains />;
 
     default:
       return <p>Access denied</p>;

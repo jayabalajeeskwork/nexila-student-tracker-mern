@@ -2,7 +2,7 @@
 import { useAuth } from "../context/AuthContext.jsx";
 import AdminAttendance from "./admin/AdminAttendance.jsx";
 import TutorAttendance from "./tutor/TutorAttendance.jsx";
-// import StudentStudents from "./StudentStudents";
+import StudentAttendance from "./student/StudentAttendance";
 
 export default function Attendance() {
   const { user } = useAuth();
@@ -15,8 +15,8 @@ export default function Attendance() {
     case "tutor":
       return <TutorAttendance />;
 
-    // case "student":
-    //   return <StudentStudents />;
+    case "student":
+      return <StudentAttendance />;
 
     default:
       return <p>Access denied</p>;

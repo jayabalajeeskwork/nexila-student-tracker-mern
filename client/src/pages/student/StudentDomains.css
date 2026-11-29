@@ -1,0 +1,148 @@
+
+.domains-page {
+  width: 100%;
+}
+
+.domains-heading {
+  margin-bottom: 16px;
+}
+
+.domains-heading h2 {
+  margin: 0;
+}
+
+.domains-back {
+  margin-bottom: 16px;
+}
+
+/* DOMAIN CARD */
+.domain-card,
+.module-card {
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.domain-card:hover,
+.module-card:hover {
+  background: #f8faff;
+  border-color: #b9c9ec;
+}
+
+.domain-card strong,
+.module-card strong,
+.topic-card strong {
+  font-size: 15px;
+  color: #19366f;
+}
+
+.domain-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f7;
+  font-size: 12px;
+  color: #71809e;
+}
+
+.domain-stats b {
+  color: #315fc7;
+  font-size: 13px;
+}
+
+/* MODULE CARD */
+.module-card p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* TOPIC CARD */
+.topic-card {
+  margin-bottom: 10px;
+}
+
+.topic-card .row {
+  flex-wrap: wrap;
+}
+
+.topic-card .row .row {
+  gap: 8px;
+}
+
+/* FORM POPUP */
+.domains-form-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0c173866;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.domains-form {
+  width: min(500px, 100%);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.domains-form h3 {
+  margin: 0;
+}
+
+.domains-form .field {
+  width: 100%;
+}
+
+.domains-form .row {
+  flex-wrap: wrap;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .domain-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .domains-heading {
+    align-items: center;
+  }
+
+  .domains-heading h2 {
+    font-size: 19px;
+  }
+
+  .domain-card,
+  .module-card,
+  .topic-card {
+    padding: 14px;
+  }
+
+  .domain-card > .row,
+  .module-card > .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .topic-card > .row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .domain-stats {
+    grid-template-columns: 1fr 1fr;
+    font-size: 11px;
+  }
+
+  .topic-card .row .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

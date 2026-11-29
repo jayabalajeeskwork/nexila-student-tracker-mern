@@ -1,11 +1,25 @@
 import Payment from "../models/Payment.js";
 import { httpError } from "../utils/asyncHandler.js";
 // GET ALL PAYMENTS
+
 export async function listPayments(req, res) {
   const filter = {};
 
-  if (req.query.student) {
-    filter.student = req.query.student;
+  // Student can access only their own payment history.
+  if (req.user.role === "student") {
+    if (!req.user.refId) {
+      throw httpError(
+        403,
+        "Student account is not linked to a student profile"
+      );
+    }
+
+    filter.student = req.user.refId;
+  } else {
+    // Admin, Superadmin and other permitted roles.
+    if (req.query.student) {
+      filter.student = req.query.student;
+    }
   }
 
   if (req.query.from || req.query.to) {
@@ -26,6 +40,7 @@ export async function listPayments(req, res) {
 
   res.json(payments);
 }
+
 
 // ADD PAYMENT
 export async function addPayment(req, res) {
