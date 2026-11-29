@@ -29,7 +29,7 @@ import {
 
 import { dashboard } from "../controllers/dashboardController.js";
 
-import { createStudent } from "../controllers/studentController.js";
+import { createStudent,  listStudents } from "../controllers/studentController.js";
 import { createTutor } from "../controllers/tutorController.js";
 
 import Student from "../models/Student.js";
@@ -61,7 +61,8 @@ const resource = (path, M, pop = "") => {
 
 // STUDENT ROUTES
 // Automatically creates student login credentials
-r.get("/students", asyncHandler(list(Student, "batch")));
+// r.get("/students", asyncHandler(list(Student, "batch")));
+r.get("/students", asyncHandler(listStudents));
 r.post("/students", admin, asyncHandler(createStudent));
 r.put("/students/:id", admin, asyncHandler(update(Student)));
 r.delete("/students/:id", admin, asyncHandler(remove(Student)));
@@ -74,7 +75,37 @@ r.put("/tutors/:id", admin, asyncHandler(update(Tutor)));
 r.delete("/tutors/:id", admin, asyncHandler(remove(Tutor)));
 
 // BATCH ROUTES
-resource("batches", Batch, "domain tutor");
+// BATCH ROUTES
+
+// Superadmin, Admin and Tutor can view batches.
+// Tutors can only view their own assigned batches.
+r.get(
+  "/batches",
+  allowRoles("superadmin", "admin", "tutor"),
+  asyncHandler(async (req, res) => {
+    let filter = {};
+
+    if (req.user.role === "tutor") {
+      if (!req.user.refId) {
+        return res.json([]);
+      }
+
+      filter.tutor = req.user.refId;
+    }
+
+    const batches = await Batch.find(filter)
+      .populate("domain")
+      .populate("tutor")
+      .sort({ createdAt: -1 });
+
+    res.json(batches);
+  })
+);
+
+// Only Admin and Superadmin can manage batches.
+r.post("/batches", admin, asyncHandler(create(Batch)));
+r.put("/batches/:id", admin, asyncHandler(update(Batch)));
+r.delete("/batches/:id", admin, asyncHandler(remove(Batch)));
 
 // DOMAIN ROUTES
 resource("domains", Domain);

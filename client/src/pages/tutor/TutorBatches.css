@@ -1,0 +1,464 @@
+
+.batches-page {
+  padding-bottom: 25px;
+}
+
+.batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.batch-card {
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.batch-card:hover {
+  border-color: #9db5ed;
+  transform: translateY(-1px);
+}
+
+.batch-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.batch-card-top strong {
+  font-size: 15px;
+  color: #19366f;
+}
+
+.batch-card p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.batch-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.batch-status.active {
+  color: #16834b;
+  background: #e6f7ed;
+}
+
+.batch-status.completed {
+  color: #71809e;
+  background: #edf0f7;
+}
+
+.batch-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.batch-status-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.batch-status-filter button,
+.batch-schedule-options button {
+  background: #e8effc;
+  color: #43516d;
+  border: 1px solid transparent;
+}
+
+.batch-status-filter button.selected,
+.batch-schedule-options button.selected {
+  background: #3c6cde;
+  color: white;
+}
+
+.batch-filters select {
+  width: auto;
+  min-width: 150px;
+}
+
+.batch-form-card {
+  margin-bottom: 20px;
+}
+
+.batch-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.batch-form-heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.batch-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.batch-name-field {
+  grid-column: 1 / -1;
+}
+
+.batch-name-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.batch-name-input span {
+  background: #e8effc;
+  color: #315fc7;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.batch-name-input input {
+  min-width: 70px;
+}
+
+.batch-schedule-field {
+  grid-column: 1 / -1;
+}
+
+.batch-schedule-options {
+  display: flex;
+  gap: 10px;
+}
+
+.batch-schedule-options button {
+  flex: 1;
+}
+
+.batch-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.batch-form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.batch-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.batch-detail-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.batch-detail-head p {
+  margin: 7px 0;
+}
+
+.batch-back {
+  background: transparent;
+  color: #315fc7;
+  padding: 5px 0;
+}
+
+.batch-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.batch-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.batch-info strong {
+  font-size: 14px;
+}
+
+.batch-active-text {
+  color: #16834b;
+}
+
+.batch-done-text {
+  color: #71809e;
+}
+
+.batch-detail-actions {
+  margin-bottom: 15px;
+}
+
+.batch-students-heading {
+  margin: 22px 0 12px;
+}
+
+.batch-students-heading h3 {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .batch-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .batch-filters select {
+    width: 100%;
+  }
+
+  .batch-form {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-form > * {
+    grid-column: 1 / -1;
+  }
+
+  .batch-name-input span {
+    font-size: 11px;
+    padding: 10px 7px;
+  }
+
+  .batch-schedule-options {
+    flex-direction: column;
+  }
+
+  .batch-detail-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .batch-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.back-link {
+  background: none;
+  margin: auto;;
+  border: none;
+  font-size: 12px;
+  padding: 0;
+  color: #1d4986;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.batches-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.batches-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batches-heading h2 {
+  margin: 0;
+}
+
+.back-link {
+  width: fit-content;
+  padding: 0;
+  border: none;
+  background: transparent !important;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .batches-header {
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .batches-header > button {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .batches-heading h2 {
+    font-size: 22px;
+  }
+}
+
+
+.batch-card {
+  cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.batch-card:hover {
+  background: #f7f9ff;
+  transform: translateY(-1px);
+}
+
+.batch-back,
+.back-link {
+  background: transparent;
+  color: #315fc7;
+  padding: 8px 0;
+  min-height: auto;
+  font-weight: 700;
+}
+
+.batch-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.batch-detail-head h2 {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+.batch-detail-head p {
+  margin: 5px 0;
+}
+
+.batch-students-heading {
+  margin: 22px 0 12px;
+}
+
+.batch-students-heading h3 {
+  margin: 0;
+}
+
+.batch-active-text {
+  color: #16834b;
+  font-weight: 700;
+}
+
+.batch-done-text {
+  color: #71809e;
+  font-weight: 700;
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 20px;
+  background: #e8edf6;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #3c6cde;
+}
+
+.batch-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.batch-form-heading,
+.batch-form-actions,
+.batch-form-error,
+.batch-name-field,
+.batch-schedule-field {
+  grid-column: 1 / -1;
+}
+
+.batch-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.batch-name-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.batch-name-input span {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.batch-schedule-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.batch-schedule-options button {
+  background: #e8effc;
+  color: #24395f;
+}
+
+.batch-schedule-options button.selected {
+  background: #315fc7;
+  color: white;
+}
+
+.batch-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 650px) {
+  .batch-detail-head {
+    flex-direction: column;
+  }
+
+  .batch-form {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-form-heading,
+  .batch-form-actions,
+  .batch-form-error,
+  .batch-name-field,
+  .batch-schedule-field {
+    grid-column: 1;
+  }
+
+  .batch-name-input {
+    flex-wrap: wrap;
+  }
+}
