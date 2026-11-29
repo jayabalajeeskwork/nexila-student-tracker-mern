@@ -14,19 +14,19 @@ export default function Login() {
   const nav = useNavigate();
 
   async function go(e) {
-    e.preventDefault();
-    B(true);
-    E("");
+  e.preventDefault();
+  B(true);
+  E("");
 
-    try {
-      await login({ username: u, password: p });
-      nav("/");
-    } catch (x) {
-      E(x.response?.data?.message || "Sign in failed");
-    } finally {
-      B(false);
-    }
+  try {
+    await login({ username: u, password: p });
+    nav("/overview");
+  } catch (x) {
+    E(x.response?.data?.message || "Sign in failed");
+  } finally {
+    B(false);
   }
+}
 
   return (
     <div className="login">

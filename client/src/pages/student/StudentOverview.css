@@ -1,0 +1,128 @@
+
+.student-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.student-overview h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.student-overview-profile,
+.student-overview-progress {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.student-overview-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-overview-name strong {
+  font-size: 20px;
+  color: #172033;
+}
+
+.student-overview-status {
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.student-overview-course {
+  margin: 10px 0 22px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.student-overview-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.student-overview-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-overview-details small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.student-overview-details strong {
+  color: #172033;
+  font-size: 19px;
+}
+
+.student-overview-green {
+  color: #16a34a !important;
+}
+
+.student-overview-orange {
+  color: #ea580c !important;
+}
+
+.student-overview-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  color: #172033;
+  font-size: 15px;
+}
+
+.student-overview-progress-track {
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e5e7eb;
+}
+
+.student-overview-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #16a34a;
+  transition: width 0.4s ease;
+}
+
+.student-overview-muted {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.student-overview-error {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .student-overview-profile,
+  .student-overview-progress {
+    padding: 16px;
+  }
+
+  .student-overview-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .student-overview-name strong {
+    font-size: 17px;
+  }
+}
