@@ -328,18 +328,32 @@ export default function Dashboard() {
       </div>
 
       <div className="dash-compare-grid">
-        <CompareTable
-          title="This month vs last month"
-          current={compare.thisMonth}
-          previous={compare.lastMonth}
-        />
 
-        <CompareTable
-          title="This year vs last year"
-          current={compare.thisYear}
-          previous={compare.lastYear}
-        />
-      </div>
+  <CompareTable
+    title="This week vs last week"
+    current={compare.thisWeek}
+    previous={compare.lastWeek}
+  />
+
+  <CompareTable
+    title="This month vs last month"
+    current={compare.thisMonth}
+    previous={compare.lastMonth}
+  />
+
+  <CompareTable
+    title="This quarter vs last quarter"
+    current={compare.thisQuarter}
+    previous={compare.lastQuarter}
+  />
+
+  <CompareTable
+    title="This year vs last year"
+    current={compare.thisYear}
+    previous={compare.lastYear}
+  />
+
+</div>
 
       {/* Student administration */}
       <div className="dash-section-heading">

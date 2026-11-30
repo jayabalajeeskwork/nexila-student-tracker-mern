@@ -1,10 +1,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import axios from "axios";
 import api from "../../api/http.js";
 import Modal from "../../components/Modal.jsx";
 import "./AdminStudents.css";
-
+import { downloadFeeReceipt } from "../../utils/feeReceipt";
 const today = () => new Date().toISOString().slice(0, 10);
 
 const EMPTY_FORM = {
@@ -98,6 +99,44 @@ const [searchParams] = useSearchParams();
 const requestedStudentId = searchParams.get('student');
 const fromBatchId = searchParams.get('fromBatch');
 
+const [nexilaID, setNexilaID] = useState("");
+const [fetchingCRM, setFetchingCRM] = useState(false);
+const fetchCRMStudent = async () => {
+  if (!nexilaID.trim()) {
+    alert("Please enter Nexila ID");
+    return;
+  }
+
+  try {
+    setFetchingCRM(true);
+
+    const { data } = await axios.get(
+      "http://localhost:5001/api/students/crmallstudents"
+    );
+
+    const student = data.students.find(
+      (item) =>
+        item.nexilaID?.toLowerCase() === nexilaID.trim().toLowerCase()
+    );
+
+    if (!student) {
+      alert("Nexila ID not found");
+      return;
+    }
+
+    updateForm("name", student.name || "");
+    updateForm("phone", student.phone || "");
+    updateForm("totalFee", String(student.fees ?? 0));
+    updateForm("paid", String(student.feepaid ?? 0));
+
+    alert("Student details fetched successfully!");
+  } catch (error) {
+    console.error("CRM fetch error:", error);
+    alert("Unable to connect to CRM API");
+  } finally {
+    setFetchingCRM(false);
+  }
+};
   // --------------------------------------------------
   // LOAD DATA
   // --------------------------------------------------
@@ -1100,7 +1139,31 @@ const fromBatchId = searchParams.get('fromBatch');
                       <td>{payment.date}</td>
                       <td>₹{money(payment.amount)}</td>
                       <td>{payment.mode}</td>
-                      <td>{payment.receiptNumber || "—"}</td>
+                  <td>
+            <div className="student-receipt-actions">
+              {/* <span>
+                {payment.receiptNumber || "—"}
+              </span> */}
+
+              <button
+                type="button"
+                className="secondary small"
+                onClick={() =>
+                  downloadFeeReceipt(
+                    {
+                      ...currentStudent,
+                      batch,
+                      program: getProgramCode(currentStudent.program),
+                    },
+                    payment,
+                    selectedPayments
+                  )
+                }
+              >
+                Download Receipt
+              </button>
+            </div>
+          </td>
                       <td>
                         <button
                           className="danger small"
@@ -1224,6 +1287,7 @@ const fromBatchId = searchParams.get('fromBatch');
             onClose={() => setShowForm(false)}
           >
             <form className="formgrid" onSubmit={saveStudent}>
+              
               <StudentFields
                 form={form}
                 updateForm={updateForm}
@@ -1392,6 +1456,25 @@ const fromBatchId = searchParams.get('fromBatch');
           title={editingStudent ? "Edit Student" : "Register Student"}
           onClose={() => setShowForm(false)}
         >
+          <div className="crm-fetch-section">
+  <label className="field">
+    Nexila ID
+    <input
+      type="text"
+      placeholder="Example: NT26127"
+      value={nexilaID}
+      onChange={(e) => setNexilaID(e.target.value)}
+    />
+  </label>
+
+  <button
+    type="button"
+    onClick={fetchCRMStudent}
+    disabled={fetchingCRM}
+  >
+    {fetchingCRM ? "Fetching..." : "Fetch CRM Student"}
+  </button>
+</div>
           <form className="formgrid" onSubmit={saveStudent}>
             <StudentFields
               form={form}

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../../api/http";
 import { money, today, wa } from "../../utils/helpers";
 import "./AdminFees.css";
-
+import { downloadFeeReceipt } from "../../utils/feeReceipt";
 const PAYMENT_MODES = ["Cash", "UPI", "Card", "Bank transfer"];
 
 const PERIODS = [
@@ -767,33 +767,53 @@ export default function Fees() {
                           <span>{history.length} payments</span>
                         </div>
 
-                        {history.length ? (
-                          history.map((payment) => (
-                            <div
-                              className="fees-history-item"
-                              key={payment._id}
-                            >
-                              <div>
-                                <strong>{money(payment.amount)}</strong>
-                                <span>
-                                  {formatDate(payment.date)} · {payment.mode}
-                                </span>
-                              </div>
+                       
+{history.length ? (
+  history.map((payment) => (
+    <div
+      className="fees-history-item"
+      key={payment._id}
+    >
+      <div>
+        <strong>{money(payment.amount)}</strong>
 
-                              <button
-                                type="button"
-                                className="fees-delete-btn"
-                                onClick={() => deletePayment(payment)}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="fees-empty-history">
-                            No payments yet.
-                          </p>
-                        )}
+        <span>
+          {formatDate(payment.date)} · {payment.mode}
+        </span>
+
+        <span>
+          Receipt: {payment.receiptNumber ||
+            `NXL-${String(payment.date || "").replace(/-/g, "").slice(2)}-${String(payment._id).slice(0, 4).toUpperCase()}`}
+        </span>
+      </div>
+
+      <div className="fees-history-actions">
+        <button
+          type="button"
+          className="fees-download-btn"
+          onClick={() =>
+            downloadFeeReceipt(student, payment, history)
+          }
+        >
+          Download Receipt
+        </button>
+
+        <button
+          type="button"
+          className="fees-delete-btn"
+          onClick={() => deletePayment(payment)}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  ))
+) : (
+  <p className="fees-empty-history">
+    No payments yet.
+  </p>
+)}
+
                       </div>
                     )}
                   </article>

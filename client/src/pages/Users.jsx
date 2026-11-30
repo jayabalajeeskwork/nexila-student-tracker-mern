@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../api/http";
 import "./Users.css";
 
@@ -18,6 +18,12 @@ export default function Users() {
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // NEW: Search and pagination states
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const itemsPerPage = 10;
+
   async function load() {
     const { data } = await api.get("/users");
     setUsers(data);
@@ -28,6 +34,50 @@ export default function Users() {
       setError(e.response?.data?.message || "Unable to load accounts")
     );
   }, []);
+
+  // NEW: Search and sort accounts
+  const filteredUsers = useMemo(() => {
+    const searchText = search.trim().toLowerCase();
+
+    return [...users]
+      .sort((a, b) => {
+        // Oldest accounts first
+        return (
+          new Date(a.createdAt || 0) -
+          new Date(b.createdAt || 0)
+        );
+      })
+      .filter((user) => {
+        return (
+          user.username?.toLowerCase().includes(searchText) ||
+          user.displayName?.toLowerCase().includes(searchText) ||
+          user.phone?.toLowerCase().includes(searchText) ||
+          user.phoneNumber?.toLowerCase().includes(searchText)
+        );
+      });
+  }, [users, search]);
+
+  // NEW: Pagination calculation
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const paginatedUsers = filteredUsers.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  // NEW: Reset page when searching
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
+
+  // NEW: Keep current page valid after account changes
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   function resetForm() {
     setForm({
@@ -154,7 +204,6 @@ export default function Users() {
           {editing ? "Edit admin account" : "Create admin account"}
         </h3>
 
-        {/* TWO COLUMN FORM */}
         <div className="users-form-grid">
 
           {/* USERNAME */}
@@ -278,6 +327,22 @@ export default function Users() {
 
       </form>
 
+      {/* NEW: SEARCH SECTION */}
+      <div className="users-search-section">
+
+        <input
+          type="text"
+          placeholder="Search by name, username or phone number..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <span>
+          {filteredUsers.length} accounts found
+        </span>
+
+      </div>
+
       {/* ACCOUNT LIST */}
       <div className="card table-scroll users-table-card">
 
@@ -294,7 +359,7 @@ export default function Users() {
 
           <tbody>
 
-            {users.map((user) => (
+            {paginatedUsers.map((user) => (
               <tr key={user._id}>
 
                 <td>{user.username}</td>
@@ -347,14 +412,14 @@ export default function Users() {
                         </button>
 
                         {/* DELETE */}
-                        <button
+                        {/* <button
                           type="button"
                           className="users-icon delete"
                           title="Delete account"
                           onClick={() => remove(user)}
                         >
                           🗑️
-                        </button>
+                        </button> */}
 
                       </>
                     )}
@@ -365,10 +430,12 @@ export default function Users() {
               </tr>
             ))}
 
-            {users.length === 0 && (
+            {paginatedUsers.length === 0 && (
               <tr>
                 <td colSpan="5" className="users-empty">
-                  No login accounts found
+                  {search
+                    ? "No matching accounts found"
+                    : "No login accounts found"}
                 </td>
               </tr>
             )}
@@ -377,6 +444,46 @@ export default function Users() {
         </table>
 
       </div>
+
+      {/* NEW: PAGINATION */}
+      {totalPages > 0 && (
+        <div className="users-pagination">
+
+          <span>
+            Showing {startIndex + 1}–
+            {Math.min(
+              startIndex + itemsPerPage,
+              filteredUsers.length
+            )}
+            {" "}of {filteredUsers.length}
+          </span>
+
+          <div className="users-pagination-buttons">
+
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((page) => page - 1)}
+            >
+              Previous
+            </button>
+
+            <span>
+              {currentPage} / {totalPages}
+            </span>
+
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((page) => page + 1)}
+            >
+              Next
+            </button>
+
+          </div>
+
+        </div>
+      )}
 
     </section>
   );

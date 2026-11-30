@@ -4,6 +4,7 @@ import api from "../../api/http";
 import { useAuth } from "../../context/AuthContext";
 import { money } from "../../utils/helpers";
 import "./StudentFees.css";
+import { downloadFeeReceipt } from "../../utils/feeReceipt";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -174,44 +175,49 @@ export default function StudentFees() {
         <strong>{money(totalPaid)} paid</strong>
       </div>
 
-      {payments.length > 0 ? (
-        <div className="student-payment-list">
-          {payments.map((payment) => (
-            <article
-              className="student-payment-item"
-              key={payment._id}
-            >
-              <div className="student-payment-icon">₹</div>
+     
+{payments.length > 0 ? (
+  <div className="student-payment-list">
+    {payments.map((payment) => (
+      <article
+        className="student-payment-item"
+        key={payment._id}
+      >
+        <div className="student-payment-icon">₹</div>
 
-              <div className="student-payment-info">
-                <strong>{money(payment.amount)}</strong>
+        <div className="student-payment-info">
+          <strong>{money(payment.amount)}</strong>
 
-                <span>{formatDate(payment.date)}</span>
+          <span>{formatDate(payment.date)}</span>
 
-                {payment.mode && (
-                  <small>{payment.mode}</small>
-                )}
+          {payment.mode && (
+            <small>{payment.mode}</small>
+          )}
 
-                {payment.receiptNumber && (
-                  <small>
-                    Receipt {payment.receiptNumber}
-                  </small>
-                )}
+          <small>
+            Receipt: {payment.receiptNumber ||
+              `NXL-${String(payment.date || "").replace(/-/g, "").slice(2)}-${String(payment._id).slice(0, 4).toUpperCase()}`}
+          </small>
 
-                {payment.receiptNo && !payment.receiptNumber && (
-                  <small>
-                    Receipt {payment.receiptNo}
-                  </small>
-                )}
-              </div>
-            </article>
-          ))}
+          <button
+            type="button"
+            className="student-fee-download-btn"
+            onClick={() =>
+              downloadFeeReceipt(student, payment, payments)
+            }
+          >
+            <span>↓</span> Download Receipt
+          </button>
         </div>
-      ) : (
-        <div className="student-fees-empty">
-          No payments recorded yet.
-        </div>
-      )}
+      </article>
+    ))}
+  </div>
+) : (
+  <div className="student-fees-empty">
+    No payments recorded yet.
+  </div>
+)}
+
     </section>
   );
 }

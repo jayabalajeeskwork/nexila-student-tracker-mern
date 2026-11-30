@@ -24,7 +24,6 @@ export const rolePermissions = {
     "programs",
     "tutors",
     "fees",
-    "exports",
     "account",
   ],
 

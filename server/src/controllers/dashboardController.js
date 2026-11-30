@@ -33,6 +33,47 @@ function getYearRange(date, offset = 0) {
     to: `${year}-12-31`,
   };
 }
+function getWeekRange(date, offset = 0) {
+  const start = new Date(date);
+  const day = start.getDay();
+
+  // Monday is the first day of the week
+  start.setDate(
+    start.getDate() - (day === 0 ? 6 : day - 1) + offset * 7
+  );
+
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+
+  return {
+    from: dateString(start),
+    to: dateString(end),
+  };
+}
+
+function getQuarterRange(date, offset = 0) {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+
+  const quarterStartMonth = Math.floor(month / 3) * 3;
+
+  const start = new Date(
+    year,
+    quarterStartMonth + offset * 3,
+    1
+  );
+
+  const end = new Date(
+    year,
+    quarterStartMonth + (offset + 1) * 3,
+    0
+  );
+
+  return {
+    from: dateString(start),
+    to: dateString(end),
+  };
+}
 
 function inRange(value, from, to) {
   return Boolean(value && value >= from && value <= to);
@@ -349,27 +390,94 @@ export async function dashboard(req, res) {
     };
   });
 
-  // Period comparisons
-  const now = new Date();
-  const thisMonth = getMonthRange(now);
-  const lastMonth = getMonthRange(now, -1);
-  const thisYear = getYearRange(now);
-  const lastYear = getYearRange(now, -1);
+  // Period comparisons// Period comparisons
+const now = new Date();
 
-  const compare = {
-    thisMonth: periodMetrics(
-      students, payments, attendance, thisMonth.from, thisMonth.to
-    ),
-    lastMonth: periodMetrics(
-      students, payments, attendance, lastMonth.from, lastMonth.to
-    ),
-    thisYear: periodMetrics(
-      students, payments, attendance, thisYear.from, thisYear.to
-    ),
-    lastYear: periodMetrics(
-      students, payments, attendance, lastYear.from, lastYear.to
-    ),
-  };
+// Weekly ranges
+const thisWeek = getWeekRange(now);
+const lastWeek = getWeekRange(now, -1);
+
+// Monthly ranges
+const thisMonth = getMonthRange(now);
+const lastMonth = getMonthRange(now, -1);
+
+// Quarterly ranges
+const thisQuarter = getQuarterRange(now);
+const lastQuarter = getQuarterRange(now, -1);
+
+// Yearly ranges
+const thisYear = getYearRange(now);
+const lastYear = getYearRange(now, -1);
+
+const compare = {
+  // Weekly
+  thisWeek: periodMetrics(
+    students,
+    payments,
+    attendance,
+    thisWeek.from,
+    thisWeek.to
+  ),
+
+  lastWeek: periodMetrics(
+    students,
+    payments,
+    attendance,
+    lastWeek.from,
+    lastWeek.to
+  ),
+
+  // Monthly
+  thisMonth: periodMetrics(
+    students,
+    payments,
+    attendance,
+    thisMonth.from,
+    thisMonth.to
+  ),
+
+  lastMonth: periodMetrics(
+    students,
+    payments,
+    attendance,
+    lastMonth.from,
+    lastMonth.to
+  ),
+
+  // Quarterly
+  thisQuarter: periodMetrics(
+    students,
+    payments,
+    attendance,
+    thisQuarter.from,
+    thisQuarter.to
+  ),
+
+  lastQuarter: periodMetrics(
+    students,
+    payments,
+    attendance,
+    lastQuarter.from,
+    lastQuarter.to
+  ),
+
+  // Yearly
+  thisYear: periodMetrics(
+    students,
+    payments,
+    attendance,
+    thisYear.from,
+    thisYear.to
+  ),
+
+  lastYear: periodMetrics(
+    students,
+    payments,
+    attendance,
+    lastYear.from,
+    lastYear.to
+  ),
+};
 
   // Focus areas
   const focusAreas = [];

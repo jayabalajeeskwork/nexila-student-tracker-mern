@@ -222,7 +222,7 @@ async function markAttendance(studentId, value) {
               </button>
             </div>
 
-            <label>
+            {/* <label>
               Choose another date
               <input
                 type="date"
@@ -230,7 +230,7 @@ async function markAttendance(studentId, value) {
                 max={today()}
                 onChange={(e) => changeDate(e.target.value)}
               />
-            </label>
+            </label> */}
           </div>
 
           <div className="attendance-section-title">
@@ -307,7 +307,7 @@ async function markAttendance(studentId, value) {
               </button>
             </div>
 
-            <label>
+            {/* <label>
               Attendance date
               <input
                 type="date"
@@ -315,7 +315,7 @@ async function markAttendance(studentId, value) {
                 max={today()}
                 onChange={(e) => changeDate(e.target.value)}
               />
-            </label>
+            </label> */}
           </div>
 
           <div className="attendance-section-title">

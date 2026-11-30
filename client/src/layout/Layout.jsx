@@ -7,16 +7,16 @@ import "./Layout.css";
 const links = [
   ["/", "Dashboard", "dashboard"],
   ["/overview", "Overview", "overview"],
-  ["/students", "Students (5)", "students"],
-  ["/batches", "Batches (4)", "batches"],
-  ["/attendance", "Attendance (6)", "attendance"],
-  ["/domains", "Domains (2)", "domains"],
-  ["/programs", "Program types (1)", "programs"],
-  ["/tutors", "Tutors (3)", "tutors"],
-  ["/fees", "Fees (7)", "fees"],
-  ["/exports", "Export data (8)", "exports"],
-  ["/users", "Login accounts (9)", "users"],
-  ["/account", "My profile (10)", "account"],
+  ["/students", "Students", "students"],
+  ["/batches", "Batches", "batches"],
+  ["/attendance", "Attendance", "attendance"],
+  ["/domains", "Domains", "domains"],
+  ["/programs", "Program types", "programs"],
+  ["/tutors", "Tutors", "tutors"],
+  ["/fees", "Fees", "fees"],
+  ["/exports", "Export data", "exports"],
+  ["/users", "Login accounts", "users"],
+  ["/account", "My profile", "account"],
 ];
 
 export default function Layout() {
