@@ -111,7 +111,7 @@ const fetchCRMStudent = async () => {
     setFetchingCRM(true);
 
     const { data } = await axios.get(
-      "http://localhost:5001/api/students/crmallstudents"
+      "https://crm.nexilatechnologies.com/api/students/crmallstudents"
     );
 
     const student = data.students.find(

@@ -3,7 +3,7 @@ import { jsPDF } from "jspdf";
 
 const ORG = {
   name: "Nexila Technologies",
-  type: "Software Training Institute",
+  // type: "Software Training Institute",
   address:
     "No: 47, First Floor, Kamaraj Street, West Tambaram, Chennai - 45",
   phone: "+91 980 306 1234",
@@ -171,7 +171,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(90, 102, 133);
-  doc.text(ORG.type, 14, 29);
+  // doc.text(ORG.type, 14, 29);
 
   // Receipt heading
   doc.setFont("helvetica", "bold");
