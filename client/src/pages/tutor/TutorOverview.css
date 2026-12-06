@@ -179,3 +179,24 @@
     flex-direction: column;
   }
 }
+
+.student-count-card {
+  background: #f0faf2;
+  border: 1px solid #d4edda;
+}
+
+.student-count-card strong {
+  color: #238b45;
+  font-size: 28px;
+}
+
+.student-count-card small {
+  color: #477653;
+}
+
+.student-count-card .overall-label {
+  color: #238b45;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 5px;
+}

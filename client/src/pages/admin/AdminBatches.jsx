@@ -7,9 +7,23 @@ import './AdminBatches.css';
 const DAYS = [15, 30, 60, 90, 120, 150, 180];
 
 const WEEKDAY_TIMINGS = [
-  '09:30 – 10:30', '10:30 – 11:30', '11:30 – 12:30',
-  '12:30 – 01:30', '02:00 – 03:00', '03:00 – 04:00',
-  '04:00 – 05:00', '05:00 – 06:00', '06:00 – 07:00',
+  '09:30 – 10:30',
+  '10:00 – 11:00',
+
+  '10:30 – 11:30', 
+  '11:00 – 12:00',
+
+  '11:30 – 12:30', 
+  '12:00 – 01:00',
+
+  '12:30 – 01:30',
+  '01:00 – 02:00',
+
+  '02:00 – 03:00', 
+  '03:00 – 04:00',
+  '04:00 – 05:00', 
+  '05:00 – 06:00', 
+  '06:00 – 07:00',
   '07:00 – 08:00'
 ];
 
@@ -115,6 +129,10 @@ export default function AdminBatches() {
   const [students, setStudents] = useState([]);
   const [programs, setPrograms] = useState([]);
 
+  // NEW: User accounts and tutor filter
+  const [users, setUsers] = useState([]);
+  const [selectedTutor, setSelectedTutor] = useState('all');
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -142,13 +160,15 @@ export default function AdminBatches() {
         domainRes,
         tutorRes,
         studentRes,
-        programRes
+        programRes,
+        usersRes
       ] = await Promise.all([
         api.get('/batches'),
         api.get('/domains'),
         api.get('/tutors'),
         api.get('/students'),
-        api.get('/programs')
+        api.get('/programs'),
+        api.get('/users')
       ]);
 
       setBatches(batchRes.data);
@@ -156,6 +176,14 @@ export default function AdminBatches() {
       setTutors(tutorRes.data);
       setStudents(studentRes.data);
       setPrograms(programRes.data);
+
+      // Support either an array response or { users: [...] }
+      const usersData = Array.isArray(usersRes.data)
+        ? usersRes.data
+        : usersRes.data?.users || [];
+
+      setUsers(usersData);
+
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -208,6 +236,22 @@ export default function AdminBatches() {
     );
   }, [tutors, form.domain]);
 
+  // NEW: Get only tutors with active user accounts
+  const activeTutors = useMemo(() => {
+    const activeTutorIds = users
+      .filter(
+        user =>
+          user.role === 'tutor' &&
+          user.isActive === true &&
+          user.refId
+      )
+      .map(user => getId(user.refId));
+
+    return tutors.filter(tutor =>
+      activeTutorIds.includes(getId(tutor._id))
+    );
+  }, [users, tutors]);
+
   const getBatchStudents = batchId =>
     students.filter(s =>
       getId(s.batch) === getId(batchId) ||
@@ -225,7 +269,12 @@ export default function AdminBatches() {
       programFilter === 'all' ||
       (batch.program || 'COR') === programFilter;
 
-    return statusMatch && programMatch;
+    // NEW: Filter batches by selected tutor
+    const tutorMatch =
+      selectedTutor === 'all' ||
+      getId(batch.tutor) === selectedTutor;
+
+    return statusMatch && programMatch && tutorMatch;
   });
 
   function openAdd() {
@@ -466,8 +515,6 @@ export default function AdminBatches() {
           </div>
         </div>
 
-   
-
         <div className="batch-students-heading">
           <h3>Students ({batchStudents.length})</h3>
         </div>
@@ -594,6 +641,21 @@ export default function AdminBatches() {
           ))}
         </div>
 
+        {/* NEW: Active Tutor Filter */}
+        <select
+          value={selectedTutor}
+          onChange={e => setSelectedTutor(e.target.value)}
+        >
+          <option value="all">All Active Tutors</option>
+
+          {activeTutors.map(tutor => (
+            <option key={tutor._id} value={tutor._id}>
+              {tutor.name}
+            </option>
+          ))}
+        </select>
+
+        {/* Existing Program Filter */}
         <select
           value={programFilter}
           onChange={e => {
@@ -668,20 +730,21 @@ export default function AdminBatches() {
                   </span>
                 </div>
 
-         <p className="muted">
-{getTutorName(batch.tutor)}
-</p>
                 <p className="muted">
-  {getSchedule(batch)} · {count} students
-</p>
+                  {getTutorName(batch.tutor)}
+                </p>
 
-<p className="muted">
-  {formatDate(batch.startDate)} - {formatDate(addDays(batch.startDate, batch.durationDays))}
-</p>
+                <p className="muted">
+                  {getSchedule(batch)} · {count} students
+                </p>
 
-<p className="muted">
-   Duration: {batch.durationDays} days
-</p>
+                <p className="muted">
+                  {formatDate(batch.startDate)} - {formatDate(addDays(batch.startDate, batch.durationDays))}
+                </p>
+
+                <p className="muted">
+                  Duration: {batch.durationDays} days
+                </p>
               </div>
             );
           })}

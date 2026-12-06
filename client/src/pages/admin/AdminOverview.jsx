@@ -217,18 +217,38 @@ export default function AdminOverview() {
       return date >= range[0] && date <= range[1];
     };
 
-    // Students who joined during the selected period.
+    // EXISTING LOGIC: Students who joined during selected period.
     const periodStudents = students.filter((student) =>
       inRange(student.joinedDate)
     );
 
-    // Active batches that started during the selected period.
+    // EXISTING LOGIC: Active batches started during selected period.
     const activeBatches = batches.filter(
       (batch) =>
         batch.status === "active" && inRange(batch.startDate)
     );
 
-    // Calculate all-time payments for each student.
+    // NEW LOGIC: Active batches up to selected period end.
+    const activeBatchIds = new Set(
+      batches
+        .filter(
+          (batch) =>
+            batch.status === "active" &&
+            (!range || batch.startDate <= range[1])
+        )
+        .map((batch) => String(batch._id))
+    );
+
+    // NEW LOGIC: Total active students.
+    const activeStudents = students.filter(
+      (student) =>
+        !student.isCompleted &&
+        (!student.joinedDate ||
+          student.joinedDate <= (range ? range[1] : today())) &&
+        activeBatchIds.has(getStudentBatchId(student))
+    );
+
+    // EXISTING LOGIC: Calculate all-time payments for each student.
     const paidByStudent = {};
 
     payments.forEach((payment) => {
@@ -240,7 +260,7 @@ export default function AdminOverview() {
         (paidByStudent[studentId] || 0) + Number(payment.amount || 0);
     });
 
-    // Revenue and pending for students who joined in this period.
+    // EXISTING LOGIC: Revenue and pending for period students.
     const revenue = periodStudents.reduce(
       (total, student) => total + Number(student.totalFee || 0),
       0
@@ -252,7 +272,7 @@ export default function AdminOverview() {
       return total + Math.max(0, Number(student.totalFee || 0) - paid);
     }, 0);
 
-    // Money actually received during the selected period.
+    // EXISTING LOGIC: Money received during selected period.
     const collected = payments
       .filter((payment) => inRange(payment.date))
       .reduce(
@@ -260,19 +280,73 @@ export default function AdminOverview() {
         0
       );
 
-    // Attendance for the selected period.
+    // EXISTING LOGIC: Attendance for selected period.
     let present = 0;
     let absent = 0;
+
+    // NEW LOGIC: Count unique active students who attended.
+    const activePresentStudentIds = new Set();
 
     attendance.forEach((session) => {
       if (!inRange(session.date)) return;
 
+      // Existing attendance calculation - unchanged.
       session.records?.forEach((record) => {
         if (record.present === true) present++;
         if (record.present === false) absent++;
       });
+
+      const batchId = getId(session.batch);
+
+      // Find active students in this session's batch.
+      const sessionStudentIds = new Set(
+        activeStudents
+          .filter(
+            (student) =>
+              getStudentBatchId(student) === batchId &&
+              (!student.joinedDate ||
+                student.joinedDate <= session.date)
+          )
+          .map((student) => String(student._id))
+      );
+
+      // Count each present student only once.
+      session.records?.forEach((record) => {
+        const studentId = getId(record.student);
+
+        if (
+          sessionStudentIds.has(studentId) &&
+          record.present === true
+        ) {
+          activePresentStudentIds.add(studentId);
+        }
+      });
     });
 
+    // Unique active students present in selected date range.
+    const activePresent = activePresentStudentIds.size;
+
+    // Expected students = total active students.
+    const activeExpectedPresent = activeStudents.length;
+
+    // Absent = Expected students - Present students.
+    const activeAbsent = Math.max(
+      0,
+      activeExpectedPresent - activePresent
+    );
+
+    // Expected absent is always zero as requested.
+    const activeExpectedAbsent = 0;
+
+    // Attendance percentage.
+    const activeAttendancePercentage =
+      activeExpectedPresent > 0
+        ? Math.round(
+            (activePresent / activeExpectedPresent) * 100
+          )
+        : 0;
+
+    // EXISTING LOGIC: Active internship batches.
     const internshipBatches = activeBatches.filter(
       (batch) => batch.program === "INT"
     );
@@ -281,13 +355,30 @@ export default function AdminOverview() {
       periodStudents,
       activeBatches,
       internshipBatches,
+
+      // New active student values.
+      activeStudents,
+      activePresent,
+      activeAbsent,
+      activeExpectedPresent,
+      activeExpectedAbsent,
+      activeAttendancePercentage,
+
+      // Existing values.
       revenue,
       collected,
       pending,
       present,
       absent,
     };
-  }, [students, batches, payments, attendance, range?.[0], range?.[1]]);
+  }, [
+    students,
+    batches,
+    payments,
+    attendance,
+    range?.[0],
+    range?.[1],
+  ]);
 
   const longAbsentees = useMemo(
     () => getLongAbsentees(students, attendance),
@@ -361,6 +452,46 @@ export default function AdminOverview() {
       )}
 
       <div className="overview-grid">
+
+<article className="card stat student-count-card">
+  <small>Total Students of Nexila</small>
+  <strong>{students.length}</strong>
+  <small className="overall-label">Overall Statistics</small>
+</article>
+
+<article className="card stat student-count-card">
+  <small>Current Active Students of Nexila</small>
+  <strong>
+    {students.filter((student) => !student.isCompleted).length}
+  </strong>
+  <small className="overall-label">Overall Statistics</small>
+</article>
+
+{/*
+<div className="overview-grid">
+  <article className="card stat">
+    <small>Total Active Students</small>
+    <strong>{dashboard.activeStudents.length}</strong>
+  </article>
+
+  <article className="card stat">
+    <small>Active Present</small>
+    <strong className="overview-present">
+      {dashboard.activePresent} / {dashboard.activeExpectedPresent}
+    </strong>
+    <small>Attendance: {dashboard.activeAttendancePercentage}%</small>
+    <small>Expected: {dashboard.activeExpectedPresent}</small>
+  </article>
+
+  <article className="card stat">
+    <small>Active Absent</small>
+    <strong className="overview-absent">{dashboard.activeAbsent}</strong>
+    <small>Expected Absent: {dashboard.activeExpectedAbsent}</small>
+  </article>
+</div>
+*/}
+
+        {/* EXISTING CARDS - PRESERVED */}
         <article className="card stat">
           <small>Students</small>
           <strong>{dashboard.periodStudents.length}</strong>
@@ -401,6 +532,7 @@ export default function AdminOverview() {
         </article>
       </div>
 
+      {/* EXISTING FINANCE CARDS - PRESERVED */}
       <div className="overview-finance-grid">
         <article className="card">
           <small>Total revenue</small>
@@ -427,6 +559,7 @@ export default function AdminOverview() {
         Collected is money received in this period.
       </p>
 
+      {/* EXISTING LONG ABSENTEES SECTION - PRESERVED */}
       <article className="card overview-absentee-card">
         <div className="overview-absentee-header">
           <h3>Long absentees</h3>

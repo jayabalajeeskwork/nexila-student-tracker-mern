@@ -64,6 +64,10 @@ export default function StudentAttendance() {
     );
   }
 
+const studentAttendance = [...(selectedBatch?.attendance || [])].sort(
+  (a, b) => new Date(b.date) - new Date(a.date)
+);
+
   return (
     <section className="attendance-page">
       {!selectedBatch ? (
@@ -161,42 +165,40 @@ export default function StudentAttendance() {
             )}
           </div>
 
-          <div className="attendance-section-title">
-            <h3>Attendance History</h3>
-            <span>
-              {selectedBatch.attendance?.length || 0} days
-            </span>
+    <div className="attendance-section-title">
+  <h3>Attendance History</h3>
+  <span>{studentAttendance.length} days</span>
+</div>
+
+{studentAttendance.length ? (
+  <div className="attendance-student-list">
+    {studentAttendance.map((record) => (
+      <div
+        className="attendance-student-card"
+        key={record._id}
+      >
+        <div className="attendance-student-info">
+          <div>
+            <strong>{student?.name || "My Attendance"}</strong>
+            <p>{formatDate(record.date)}</p>
           </div>
 
-          {selectedBatch.attendance?.length ? (
-            <div className="attendance-student-list">
-              {selectedBatch.attendance.map((record) => (
-                <div
-                  className="attendance-student-card"
-                  key={record._id}
-                >
-                  <div className="attendance-student-info">
-                    <div>
-                      <strong>{student?.name || "My Attendance"}</strong>
-                      <p>{formatDate(record.date)}</p>
-                    </div>
-
-                    <span
-                      className={`attendance-status ${
-                        record.present ? "present" : "absent"
-                      }`}
-                    >
-                      {record.present ? "Present" : "Absent"}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="attendance-empty">
-              No attendance has been marked for this batch yet.
-            </div>
-          )}
+          <span
+            className={`attendance-status ${
+              record.present ? "present" : "absent"
+            }`}
+          >
+            {record.present ? "Present" : "Absent"}
+          </span>
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
+  <div className="attendance-empty">
+    No attendance has been marked for this student yet.
+  </div>
+)}
         </>
       )}
     </section>

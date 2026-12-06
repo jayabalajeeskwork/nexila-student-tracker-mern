@@ -15,28 +15,35 @@ export default function StudentOverview() {
         setLoading(true);
         setError("");
 
-        const [studentRes, attendanceRes] = await Promise.all([
-          api.get("/students"),
-          api.get("/student-attendance"),
-        ]);
+        const res = await api.get("/student-attendance");
 
-        const myStudent = Array.isArray(studentRes.data)
-          ? studentRes.data[0]
-          : studentRes.data;
+        const myStudent = res.data?.student || null;
+        const batches = res.data?.batches || [];
 
-        setStudent(myStudent || null);
+        if (!myStudent) {
+          setStudent(null);
+          setAttendance([]);
+          return;
+        }
 
-        const batches = attendanceRes.data?.batches || [];
+        const batch = batches[0] || null;
 
-        const myAttendance = batches.flatMap((batch) =>
-          (batch.attendance || []).map((record) => ({
+        setStudent({
+          ...myStudent,
+          batch,
+        });
+
+        const myAttendance = batches.flatMap((batchItem) =>
+          (batchItem.attendance || []).map((record) => ({
             ...record,
-            batchName: batch.name,
+            batchName: batchItem.name,
           }))
         );
 
         setAttendance(myAttendance);
       } catch (err) {
+        console.error("Student Overview Error:", err);
+
         setError(
           err.response?.data?.message ||
             "Unable to load your overview"
@@ -80,7 +87,10 @@ export default function StudentOverview() {
     );
   }
 
-  const totalClasses = attendance.length;
+  const batch = student.batch || {};
+  const domain = batch.domain || {};
+
+  const totalClasses = Number(batch.totalSyllabusClasses || 0);
 
   const attendedClasses = attendance.filter(
     (record) => record.present === true
@@ -93,14 +103,16 @@ export default function StudentOverview() {
 
   const progress =
     totalClasses > 0
-      ? Math.round((attendedClasses / totalClasses) * 100)
+      ? Math.min(
+          100,
+          Math.round((attendedClasses / totalClasses) * 100)
+        )
       : 0;
 
-  const batch = student.batch || {};
-  const domain = batch.domain || {};
-
   const programType =
-    student.program === "INT" ? "Internship" : "Course";
+    batch.program === "INT" || student.program === "INT"
+      ? "Internship"
+      : "Course";
 
   return (
     <section className="student-overview">

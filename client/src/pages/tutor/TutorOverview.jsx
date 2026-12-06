@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import api from "../../api/http";
+import { useAuth } from "../../context/AuthContext";
 import "./TutorOverview.css";
 
 const today = () => {
@@ -98,9 +99,7 @@ function getLongAbsentees(students, attendance) {
     if (!studentBatchId) return;
 
     const sessions = attendance
-      .filter(
-        (item) => getId(item.batch) === studentBatchId
-      )
+      .filter((item) => getId(item.batch) === studentBatchId)
       .sort((a, b) => b.date.localeCompare(a.date));
 
     let consecutiveAbsences = 0;
@@ -132,6 +131,8 @@ function getLongAbsentees(students, attendance) {
 }
 
 export default function TutorOverview() {
+  const { user } = useAuth();
+
   const [rangeType, setRangeType] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -159,17 +160,21 @@ export default function TutorOverview() {
           ]);
 
         setStudents(
-          Array.isArray(studentRes.data) ? studentRes.data : []
+          Array.isArray(studentRes.data)
+            ? studentRes.data
+            : studentRes.data?.students || []
         );
 
         setBatches(
-          Array.isArray(batchRes.data) ? batchRes.data : []
+          Array.isArray(batchRes.data)
+            ? batchRes.data
+            : batchRes.data?.batches || []
         );
 
         setAttendance(
           Array.isArray(attendanceRes.data)
             ? attendanceRes.data
-            : []
+            : attendanceRes.data?.attendance || []
         );
       } catch (err) {
         setError(
@@ -184,6 +189,30 @@ export default function TutorOverview() {
     loadOverview();
   }, []);
 
+  // Logged-in tutor ID
+  const tutorId = getId(user?.refId);
+
+  // Only batches assigned to this tutor
+  const myBatches = useMemo(() => {
+    if (!tutorId) return [];
+
+    return batches.filter(
+      (batch) => getId(batch.tutor) === tutorId
+    );
+  }, [batches, tutorId]);
+
+  // IDs of this tutor's batches
+  const myBatchIds = useMemo(() => {
+    return new Set(myBatches.map((batch) => getId(batch._id)));
+  }, [myBatches]);
+
+  // Only students belonging to this tutor's batches
+  const myStudents = useMemo(() => {
+    return students.filter((student) =>
+      myBatchIds.has(getId(student.batch))
+    );
+  }, [students, myBatchIds]);
+
   const range = getDateRange(
     rangeType,
     customFrom,
@@ -194,8 +223,9 @@ export default function TutorOverview() {
     rangeType !== "custom" ||
     (!customFrom || !customTo || customFrom <= customTo);
 
+  // Date-filtered students belonging to this tutor
   const filteredStudents = useMemo(() => {
-    return students.filter((student) => {
+    return myStudents.filter((student) => {
       if (!range.from && !range.to) return true;
 
       const joinedDate = student.joinedDate;
@@ -207,10 +237,11 @@ export default function TutorOverview() {
 
       return true;
     });
-  }, [students, range.from, range.to]);
+  }, [myStudents, range.from, range.to]);
 
+  // Date-filtered active batches belonging to this tutor
   const filteredBatches = useMemo(() => {
-    return batches.filter((batch) => {
+    return myBatches.filter((batch) => {
       if (!range.from && !range.to) {
         return batch.status === "active";
       }
@@ -224,15 +255,19 @@ export default function TutorOverview() {
 
       return batch.status === "active";
     });
-  }, [batches, range.from, range.to]);
+  }, [myBatches, range.from, range.to]);
 
+  // Attendance belonging only to this tutor's batches
   const filteredAttendance = useMemo(() => {
     return attendance.filter((item) => {
+      if (!myBatchIds.has(getId(item.batch))) return false;
+
       if (range.from && item.date < range.from) return false;
       if (range.to && item.date > range.to) return false;
+
       return true;
     });
-  }, [attendance, range.from, range.to]);
+  }, [attendance, myBatchIds, range.from, range.to]);
 
   const present = filteredAttendance.reduce(
     (total, session) =>
@@ -262,10 +297,17 @@ export default function TutorOverview() {
       .filter(Boolean)
   );
 
-  // Check all attendance history, not only the selected date range.
+  // Check all attendance history for this tutor's students,
+  // not only the selected date range.
   const longAbsentees = useMemo(
-    () => getLongAbsentees(students, attendance),
-    [students, attendance]
+    () =>
+      getLongAbsentees(
+        myStudents,
+        attendance.filter((item) =>
+          myBatchIds.has(getId(item.batch))
+        )
+      ),
+    [myStudents, attendance, myBatchIds]
   );
 
   if (loading) {
@@ -301,6 +343,40 @@ export default function TutorOverview() {
   return (
     <section className="tutor-overview">
       <h2>Overview</h2>
+
+      {/* TUTOR OVERALL STUDENT COUNTS */}
+      <div className="tutor-overview-grid">
+
+        <article className="card tutor-overview-stat student-count-card">
+          <small>
+            Total Students of{" "}
+            {user?.displayName || user?.username || "Tutor"}
+          </small>
+
+          <strong>{myStudents.length}</strong>
+
+          <small className="overall-label">
+            Overall Statistics
+          </small>
+        </article>
+
+        <article className="card tutor-overview-stat student-count-card">
+          <small>Current Active Students</small>
+
+          <strong>
+            {
+              myStudents.filter(
+                (student) => !student.isCompleted
+              ).length
+            }
+          </strong>
+
+          <small className="overall-label">
+            Overall Statistics
+          </small>
+        </article>
+
+      </div>
 
       {/* DATE FILTER */}
       <div className="tutor-overview-filter">
@@ -345,7 +421,7 @@ export default function TutorOverview() {
         </p>
       )}
 
-      {/* STATISTICS */}
+      {/* DATE-BASED STATISTICS */}
       <div className="tutor-overview-grid">
         {stats.map((item) => (
           <article
@@ -406,9 +482,11 @@ export default function TutorOverview() {
                     >
                       <div>
                         <strong>{student.name}</strong>
+
                         <small>
                           {studentBatch?.name || "Batch not available"}
                         </small>
+
                         <small>
                           {student.phone || "No phone number"}
                         </small>

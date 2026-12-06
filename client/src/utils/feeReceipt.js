@@ -1,9 +1,9 @@
 
 import { jsPDF } from "jspdf";
+import api from "../api/http";
 
 const ORG = {
   name: "Nexila Technologies",
-  // type: "Software Training Institute",
   address:
     "No: 47, First Floor, Kamaraj Street, West Tambaram, Chennai - 45",
   phone: "+91 980 306 1234",
@@ -11,8 +11,40 @@ const ORG = {
   email: "info@nexilatechnologies.com",
 };
 
+// Logo inside public folder
+const LOGO_PATH = "/NT-logo-2.png";
+
 const money = (amount) =>
   "Rs. " + Number(amount || 0).toLocaleString("en-IN");
+
+// Load logo and prepare faded watermark
+const loadLogo = (opacity = 1) => {
+  return new Promise((resolve) => {
+    const image = new Image();
+
+    image.src = LOGO_PATH;
+
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(image, 0, 0);
+
+      resolve({
+        data: canvas.toDataURL("image/png"),
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+      });
+    };
+
+    image.onerror = () => resolve(null);
+  });
+};
 
 const receiptNumber = (payment) => {
   if (payment.receiptNumber) {
@@ -101,13 +133,52 @@ const numberToWords = (number) => {
   return (result + (number ? hundred(number) : "")).trim();
 };
 
-export function downloadFeeReceipt(student, payment, payments = []) {
+// Fetch full program name directly from database
+async function getProgramName(student) {
+  const programCode =
+    typeof student.program === "object"
+      ? student.program?.code
+      : student.program;
+
+  if (!programCode) return "-";
+
+  try {
+    const response = await api.get("/programs");
+
+    const programList = Array.isArray(response.data)
+      ? response.data
+      : response.data.programs || [];
+
+    const matchedProgram = programList.find(
+      (item) =>
+        String(item.code || "").trim().toUpperCase() ===
+        String(programCode).trim().toUpperCase()
+    );
+
+    return matchedProgram?.name || programCode;
+  } catch (error) {
+    console.error("Unable to fetch program name:", error);
+    return programCode;
+  }
+}
+
+export async function downloadFeeReceipt(
+  student,
+  payment,
+  payments = []
+) {
   const doc = new jsPDF({
     unit: "mm",
     format: "a4",
   });
 
-  // Sort payments from oldest to newest.
+  // Load watermark
+  const watermark = await loadLogo(0.08);
+
+  // Fetch program name
+  const program = await getProgramName(student);
+
+  // Sort payments from oldest to newest
   const sortedPayments = [...payments].sort((a, b) => {
     const dateCompare = String(a.date || "").localeCompare(
       String(b.date || "")
@@ -120,7 +191,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
     );
   });
 
-  // Calculate paid amount up to this receipt.
+  // Calculate paid amount up to this receipt
   const paymentIndex = sortedPayments.findIndex(
     (item) => String(item._id) === String(payment._id)
   );
@@ -139,14 +210,9 @@ export function downloadFeeReceipt(student, payment, payments = []) {
 
   const balance = Math.max(0, courseFee - paidTillReceipt);
 
-  const batchName =
-    student.batch?.name || "-";
+  const batchName = student.batch?.name || "-";
 
-  const program =
-    student.program || "-";
-
-  const domain =
-    student.batch?.domain?.name || "-";
+  const domain = student.batch?.domain?.name || "-";
 
   const nextPayment =
     balance > 0
@@ -162,21 +228,35 @@ export function downloadFeeReceipt(student, payment, payments = []) {
   doc.setFillColor(252, 90, 0);
   doc.rect(0, 0, 42, 7, "F");
 
-  // Organization heading
+  // Centre watermark behind receipt content
+  if (watermark) {
+    const watermarkWidth = 100;
+
+    const watermarkHeight =
+      (watermark.height / watermark.width) * watermarkWidth;
+
+    doc.addImage(
+      watermark.data,
+      "PNG",
+      (210 - watermarkWidth) / 2,
+      95,
+      watermarkWidth,
+      watermarkHeight
+    );
+  }
+
+  // Organization heading without logo
   doc.setTextColor(54, 84, 144);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(19);
-  doc.text(ORG.name, 14, 23);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(90, 102, 133);
-  // doc.text(ORG.type, 14, 29);
+  doc.text(ORG.name, 14, 23);
 
   // Receipt heading
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.setTextColor(54, 84, 144);
+
   doc.text("PAYMENT RECEIPT", 196, 20, {
     align: "right",
   });
@@ -195,6 +275,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
 
   // Address and contact
   doc.text(ORG.address, 14, 39);
+
   doc.text(
     ORG.phone + " | " + ORG.phone2 + " | " + ORG.email,
     14,
@@ -203,6 +284,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
 
   doc.setDrawColor(60, 108, 222);
   doc.setLineWidth(0.6);
+
   doc.line(14, 50, 196, 50);
 
   // Receipt details
@@ -225,6 +307,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(90, 102, 133);
+
     doc.text(label, 14, y);
 
     doc.setFont("helvetica", "bold");
@@ -242,7 +325,16 @@ export function downloadFeeReceipt(student, payment, payments = []) {
 
   // Amount received section
   doc.setFillColor(232, 239, 252);
-  doc.roundedRect(14, y + 2, 182, 24, 2, 2, "F");
+
+  doc.roundedRect(
+    14,
+    y + 2,
+    182,
+    24,
+    2,
+    2,
+    "F"
+  );
 
   doc.setTextColor(54, 84, 144);
   doc.setFontSize(11);

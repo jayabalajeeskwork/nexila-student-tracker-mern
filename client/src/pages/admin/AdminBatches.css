@@ -462,3 +462,154 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* Batch filters */
+.batch-filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Keep status buttons together */
+.batch-status-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Dropdown styling */
+.batch-filters select {
+  min-width: 180px;
+}
+
+/* Desktop: dropdowns centered */
+@media (min-width: 768px) {
+  .batch-filters {
+    justify-content: center;
+  }
+}
+
+/* Mobile: filters can wrap */
+@media (max-width: 767px) {
+  .batch-filters {
+    justify-content: center;
+  }
+
+  .batch-filters select {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+
+
+/* Batch filters */
+.batch-filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Keep status buttons together */
+.batch-status-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Dropdown styling */
+.batch-filters select {
+  min-width: 180px;
+}
+
+/* Desktop: dropdowns centered */
+@media (min-width: 768px) {
+  .batch-filters {
+    justify-content: center;
+  }
+}
+
+/* Mobile: filters can wrap */
+@media (max-width: 767px) {
+  .batch-filters {
+    justify-content: center;
+  }
+
+  .batch-filters select {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+
+
+/* Batch filters */
+.batch-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: nowrap;
+  width: 100%;
+  margin: 18px 0;
+}
+
+.batch-status-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.batch-filters select {
+  width: auto;
+  min-width: 180px;
+  flex-shrink: 0;
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .batch-filters {
+    justify-content: flex-start;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .batch-filters {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .batch-filters select {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+.batch-tutor-filter {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.batch-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.batch-tutor-filter select {
+  min-width: 180px;
+  width: auto;
+}
+
