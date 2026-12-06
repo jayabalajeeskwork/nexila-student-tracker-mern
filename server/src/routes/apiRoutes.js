@@ -56,9 +56,9 @@ r.get("/dashboard", asyncHandler(dashboard));
 // Reusable CRUD routes
 const resource = (path, M, pop = "") => {
   r.get("/" + path, asyncHandler(list(M, pop)));
-  r.post("/" + path, admin, asyncHandler(create(M)));
-  r.put("/" + path + "/:id", admin, asyncHandler(update(M)));
-  r.delete("/" + path + "/:id", admin, asyncHandler(remove(M)));
+  r.post("/" + path, adminOrTutor, asyncHandler(create(M)));
+  r.put("/" + path + "/:id", adminOrTutor, asyncHandler(update(M)));
+  r.delete("/" + path + "/:id", adminOrTutor, asyncHandler(remove(M)));
 };
 
 // STUDENT ROUTES
@@ -66,7 +66,7 @@ const resource = (path, M, pop = "") => {
 // r.get("/students", asyncHandler(list(Student, "batch")));
 r.get("/students", asyncHandler(listStudents));
 r.post("/students", admin, asyncHandler(createStudent));
-r.put("/students/:id", admin, asyncHandler(update(Student)));
+r.put("/students/:id", adminOrTutor, asyncHandler(update(Student)));
 r.delete("/students/:id", admin, asyncHandler(remove(Student)));
 
 // TUTOR ROUTES
@@ -106,7 +106,7 @@ r.get(
 
 // Only Admin and Superadmin can manage batches.
 r.post("/batches", admin, asyncHandler(create(Batch)));
-r.put("/batches/:id", admin, asyncHandler(update(Batch)));
+r.put("/batches/:id", adminOrTutor, asyncHandler(update(Batch)));
 r.delete("/batches/:id", admin, asyncHandler(remove(Batch)));
 
 // DOMAIN ROUTES

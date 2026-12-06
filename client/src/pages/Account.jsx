@@ -1,11 +1,13 @@
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/http';
 import { useAuth } from '../context/AuthContext';
 import './Account.css';
 
 export default function Account() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const nav = useNavigate();
 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +38,11 @@ export default function Account() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleLogout() {
+    logout();
+    nav('/login');
   }
 
   return (
@@ -91,8 +98,14 @@ export default function Account() {
             {msg}
           </p>
         )}
-
       </form>
+
+      {/* Logout */}
+      <div className="card account-logout">
+        <button type="button" onClick={handleLogout}>
+          Log out
+        </button>
+      </div>
 
     </section>
   );

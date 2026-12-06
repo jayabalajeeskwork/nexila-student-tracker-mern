@@ -1,4 +1,3 @@
-
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { canAccessPage } from "../config/permissions";
@@ -25,7 +24,7 @@ export default function Layout() {
 
   // Show menus according to logged-in user's role
   const allowedLinks = links.filter(([to, label, page]) =>
-    canAccessPage(user?.role, page)
+    canAccessPage(user?.role, page),
   );
 
   function handleLogout() {
@@ -35,12 +34,10 @@ export default function Layout() {
 
   return (
     <div className="shell">
-
       {/* DESKTOP SIDEBAR */}
       <aside className="sidebar">
-
         <div className="brand">
-          <b>NEXILA</b>
+          <img src="/nexilatextlogo.png" alt="NEXILA" />
           <small>Student Tracker</small>
         </div>
 
@@ -56,19 +53,14 @@ export default function Layout() {
           <b>{user?.displayName || user?.username}</b>
           <small>{user?.role}</small>
 
-          <button
-            className="secondary full"
-            onClick={handleLogout}
-          >
+          <button className="secondary full" onClick={handleLogout}>
             Log out
           </button>
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="main">
-
         <header className="top">
           <div>
             <small>Nexila Technologies</small>
@@ -81,7 +73,6 @@ export default function Layout() {
         </header>
 
         <Outlet />
-
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION */}
@@ -92,7 +83,6 @@ export default function Layout() {
           </NavLink>
         ))}
       </nav>
-
     </div>
   );
 }

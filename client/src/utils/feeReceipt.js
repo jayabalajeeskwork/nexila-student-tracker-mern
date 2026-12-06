@@ -213,7 +213,7 @@ export function downloadFeeReceipt(student, payment, payments = []) {
     ["Domain / course", domain],
     ["Batch", batchName],
     ["Payment mode", payment.mode || "-"],
-    ["Course fee", money(courseFee)],
+    ["Fee", money(courseFee)],
     ["Paid till this receipt", money(paidTillReceipt)],
     ["Balance due", money(balance)],
     ["Next payment date", nextPayment],

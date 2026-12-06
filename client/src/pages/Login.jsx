@@ -35,7 +35,7 @@ export default function Login() {
         {/* LOGIN FORM */}
         <form className="loginbox" onSubmit={go}>
           <div className="brand">
-            <b>NEXILA</b>
+            <img src="/nexilatextlogo.png" alt="NEXILA" />
             <small>Student Tracker</small>
           </div>
 
@@ -77,7 +77,7 @@ export default function Login() {
 
             <div className="instruction-content">
 
-              <details>
+              {/* <details>
                 <summary>Admin / Super Admin</summary>
                 <p>
                   Use the username and password provided by the
@@ -96,7 +96,7 @@ export default function Login() {
                   <br />
                   Password: tutorpass@0201
                 </small>
-              </details>
+              </details> */}
 
               <details>
                 <summary>Student Login</summary>
@@ -112,9 +112,7 @@ export default function Login() {
               </details>
 
               <p className="login-note">
-                Student and tutor accounts are automatically created
-                when an admin registers their profiles.
-                Change your initial password after your first login.
+                Students change your initial password after your first login.
               </p>
 
             </div>
@@ -125,3 +123,4 @@ export default function Login() {
     </div>
   );
 }
+
