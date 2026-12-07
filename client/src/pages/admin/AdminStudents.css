@@ -529,3 +529,71 @@
     width: 100%;
   }
 }
+
+
+/* Future Joiners bulk assignment */
+
+.future-joiners-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+
+.future-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.future-joiners-toolbar input[type="checkbox"],
+.future-joiner-row > input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #2563eb;
+  flex-shrink: 0;
+}
+
+.future-joiner-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.future-joiner-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.future-joiner-details .student-row-info {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .future-joiners-toolbar {
+    align-items: stretch;
+  }
+
+  .future-joiners-toolbar > button {
+    width: 100%;
+  }
+
+  .future-joiner-row {
+    gap: 10px;
+  }
+}

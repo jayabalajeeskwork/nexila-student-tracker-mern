@@ -83,6 +83,7 @@ export default function AdminStudents() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [bulkSaving, setBulkSaving] = useState(false);
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
@@ -528,6 +529,79 @@ export default function AdminStudents() {
       setSaving(false);
     }
   }
+
+
+
+async function bulkAssignStudents(studentIds, program, batch) {
+  setError("");
+
+  if (!studentIds.length || !program || !batch) {
+    setError("Select students, program and batch.");
+    return {
+      successIds: [],
+      failedCount: studentIds.length,
+    };
+  }
+
+  setBulkSaving(true);
+
+  try {
+    const results = await Promise.allSettled(
+      studentIds.map((studentId) =>
+        api.put(`/students/${studentId}`, {
+          program,
+          batch,
+        }),
+      ),
+    );
+
+    const successIds = [];
+    let failedCount = 0;
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        successIds.push(studentIds[index]);
+      } else {
+        failedCount++;
+        console.error(
+          `Unable to assign student ${studentIds[index]}:`,
+          result.reason,
+        );
+      }
+    });
+
+    // Refresh the student list after updating.
+    const { data } = await api.get("/students");
+
+    setStudents(Array.isArray(data) ? data : []);
+
+    if (failedCount > 0) {
+      setError(
+        `${successIds.length} students assigned successfully. ${failedCount} students could not be assigned.`,
+      );
+    } else {
+      setError("");
+    }
+
+    return {
+      successIds,
+      failedCount,
+    };
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        "Unable to refresh students after bulk assignment.",
+    );
+
+    return {
+      successIds: [],
+      failedCount: studentIds.length,
+    };
+  } finally {
+    setBulkSaving(false);
+  }
+}
+
 
   // --------------------------------------------------
   // COPY LOGIN DETAILS
@@ -1311,13 +1385,17 @@ export default function AdminStudents() {
         <div className="card empty">No students to show.</div>
       ) : statusFilter === "future" ? (
         <FutureJoiners
-          students={filteredStudents}
-          onSelectStudent={(student) => {
-            setSelectedStudent(student);
-            setSelectedModule(null);
-            setError("");
-          }}
-        />
+  students={filteredStudents}
+  programs={programs}
+  batches={activeBatches}
+  saving={bulkSaving}
+  onBulkAssign={bulkAssignStudents}
+  onSelectStudent={(student) => {
+    setSelectedStudent(student);
+    setSelectedModule(null);
+    setError("");
+  }}
+/>
       ) : (
         <div className="student-list">
           {filteredStudents.map((student) => {
