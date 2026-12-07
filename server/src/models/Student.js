@@ -4,12 +4,19 @@ const schema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     phone: { type: String, required: true, match: /^\d{10}$/ },
     parentPhone: { type: String, default: "" },
-    batch: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "StudentTrackerBatch",
-      required: true,
-    },
-    program: { type: String, default: "COR", uppercase: true },
+
+batch: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "StudentTrackerBatch",
+  default: null,
+},
+
+program: {
+  type: String,
+  default: "PROGRAM_NOT_ASSIGNED",
+  uppercase: true,
+},
+
     totalFee: { type: Number, min: 0, default: 0 },
     nextDueDate: { type: String, default: "" },
     joinedDate: {

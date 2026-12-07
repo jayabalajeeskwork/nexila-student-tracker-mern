@@ -1,19 +1,23 @@
-
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import api from "../../api/http.js";
 import Modal from "../../components/Modal.jsx";
 import "./AdminStudents.css";
 import { downloadFeeReceipt } from "../../utils/feeReceipt";
+import FutureJoiners from "./FutureJoiners.jsx";
+
 const today = () => new Date().toISOString().slice(0, 10);
+
+const PROGRAM_NOT_ASSIGNED = "PROGRAM_NOT_ASSIGNED";
+const BATCH_NOT_ASSIGNED = "BATCH_NOT_ASSIGNED";
 
 const EMPTY_FORM = {
   name: "",
   phone: "",
   parentPhone: "",
-  program: "COR",
-  batch: "",
+  program: PROGRAM_NOT_ASSIGNED,
+  batch: BATCH_NOT_ASSIGNED,
   totalFee: "",
   paid: "",
   mode: "Cash",
@@ -36,16 +40,19 @@ const getProgramCode = (program) =>
     ? program.code || program.value || program.name || ""
     : program || "";
 
-const money = (value) =>
-  Number(value || 0).toLocaleString("en-IN");
+const money = (value) => Number(value || 0).toLocaleString("en-IN");
+
+function isFutureJoiner(student) {
+  const program = getProgramCode(student?.program);
+  const batch = getId(student?.batch);
+
+  return program === PROGRAM_NOT_ASSIGNED && !batch;
+}
 
 function getBatchSchedule(batch) {
   if (!batch) return "Schedule not available";
 
-  const days =
-    batch.scheduleType === "weekend"
-      ? "Sat–Sun"
-      : "Mon–Fri";
+  const days = batch.scheduleType === "weekend" ? "Sat–Sun" : "Mon–Fri";
 
   return `${days} · ${batch.timing || "Timing not set"}`;
 }
@@ -93,50 +100,53 @@ export default function AdminStudents() {
 
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [paymentForm, setPaymentForm] = useState(EMPTY_PAYMENT);
+
   const navigate = useNavigate();
-const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-const requestedStudentId = searchParams.get('student');
-const fromBatchId = searchParams.get('fromBatch');
+  const requestedStudentId = searchParams.get("student");
+  const fromBatchId = searchParams.get("fromBatch");
 
-const [nexilaID, setNexilaID] = useState("");
-const [fetchingCRM, setFetchingCRM] = useState(false);
-const fetchCRMStudent = async () => {
-  if (!nexilaID.trim()) {
-    alert("Please enter Nexila ID");
-    return;
-  }
+  const [nexilaID, setNexilaID] = useState("");
+  const [fetchingCRM, setFetchingCRM] = useState(false);
 
-  try {
-    setFetchingCRM(true);
-
-    const { data } = await axios.get(
-      "https://crm.nexilatechnologies.com/api/students/crmallstudents"
-    );
-
-    const student = data.students.find(
-      (item) =>
-        item.nexilaID?.toLowerCase() === nexilaID.trim().toLowerCase()
-    );
-
-    if (!student) {
-      alert("Nexila ID not found");
+  const fetchCRMStudent = async () => {
+    if (!nexilaID.trim()) {
+      alert("Please enter Nexila ID");
       return;
     }
 
-    updateForm("name", student.name || "");
-    updateForm("phone", student.phone || "");
-    updateForm("totalFee", String(student.fees ?? 0));
-    updateForm("paid", String(student.feepaid ?? 0));
+    try {
+      setFetchingCRM(true);
 
-    alert("Student details fetched successfully!");
-  } catch (error) {
-    console.error("CRM fetch error:", error);
-    alert("Unable to connect to CRM API");
-  } finally {
-    setFetchingCRM(false);
-  }
-};
+      const { data } = await axios.get(
+        "https://crm.nexilatechnologies.com/api/students/crmallstudents",
+      );
+
+      const student = data.students.find(
+        (item) =>
+          item.nexilaID?.toLowerCase() === nexilaID.trim().toLowerCase(),
+      );
+
+      if (!student) {
+        alert("Nexila ID not found");
+        return;
+      }
+
+      updateForm("name", student.name || "");
+      updateForm("phone", student.phone || "");
+      updateForm("totalFee", String(student.fees ?? 0));
+      updateForm("paid", String(student.feepaid ?? 0));
+
+      alert("Student details fetched successfully!");
+    } catch (error) {
+      console.error("CRM fetch error:", error);
+      alert("Unable to connect to CRM API");
+    } finally {
+      setFetchingCRM(false);
+    }
+  };
+
   // --------------------------------------------------
   // LOAD DATA
   // --------------------------------------------------
@@ -168,12 +178,10 @@ const fetchCRMStudent = async () => {
       setDomains(Array.isArray(domainRes.data) ? domainRes.data : []);
       setPayments(Array.isArray(paymentRes.data) ? paymentRes.data : []);
       setAttendance(
-        Array.isArray(attendanceRes.data) ? attendanceRes.data : []
+        Array.isArray(attendanceRes.data) ? attendanceRes.data : [],
       );
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to load student data"
-      );
+      setError(err.response?.data?.message || "Unable to load student data");
     } finally {
       setLoading(false);
     }
@@ -182,18 +190,19 @@ const fetchCRMStudent = async () => {
   useEffect(() => {
     loadData();
   }, []);
+
   useEffect(() => {
-  if (!requestedStudentId || students.length === 0) return;
+    if (!requestedStudentId || students.length === 0) return;
 
-  const student = students.find(
-    s => String(s._id) === String(requestedStudentId)
-  );
+    const student = students.find(
+      (s) => String(s._id) === String(requestedStudentId),
+    );
 
-  if (student) {
-    setSelectedStudent(student);
-    setSelectedModule(null);
-  }
-}, [requestedStudentId, students]);
+    if (student) {
+      setSelectedStudent(student);
+      setSelectedModule(null);
+    }
+  }, [requestedStudentId, students]);
 
   // --------------------------------------------------
   // STUDENT, BATCH AND DOMAIN HELPERS
@@ -203,9 +212,7 @@ const fetchCRMStudent = async () => {
     const batchId = getId(student?.batch);
 
     return (
-      batches.find(
-        (batch) => String(batch._id) === String(batchId)
-      ) ||
+      batches.find((batch) => String(batch._id) === String(batchId)) ||
       (typeof student?.batch === "object" ? student.batch : null)
     );
   }
@@ -215,9 +222,7 @@ const fetchCRMStudent = async () => {
     const domainId = getId(batch?.domain);
 
     return (
-      domains.find(
-        (domain) => String(domain._id) === String(domainId)
-      ) ||
+      domains.find((domain) => String(domain._id) === String(domainId)) ||
       (typeof batch?.domain === "object" ? batch.domain : null)
     );
   }
@@ -243,11 +248,10 @@ const fetchCRMStudent = async () => {
       (total, module) =>
         total +
         (module.syllabus || []).reduce(
-          (sum, topic) =>
-            sum + Number(topic.classesRequired || 0),
-          0
+          (sum, topic) => sum + Number(topic.classesRequired || 0),
+          0,
         ),
-      0
+      0,
     );
   }
 
@@ -257,15 +261,14 @@ const fetchCRMStudent = async () => {
 
   function isModuleCompleted(student, moduleId) {
     return (student.completedModules || []).some(
-      (id) => String(getId(id)) === String(moduleId)
+      (id) => String(getId(id)) === String(moduleId),
     );
   }
 
   function getModuleTotalClasses(module) {
     return (module.syllabus || []).reduce(
-      (total, topic) =>
-        total + Number(topic.classesRequired || 0),
-      0
+      (total, topic) => total + Number(topic.classesRequired || 0),
+      0,
     );
   }
 
@@ -275,15 +278,17 @@ const fetchCRMStudent = async () => {
 
   const activeBatches = useMemo(
     () => batches.filter((batch) => batch.status === "active"),
-    [batches]
+    [batches],
   );
 
   const availableBatches = useMemo(
     () =>
-      activeBatches.filter(
-        (batch) => getProgramCode(batch.program) === form.program
-      ),
-    [activeBatches, form.program]
+      form.program === PROGRAM_NOT_ASSIGNED
+        ? []
+        : activeBatches.filter(
+            (batch) => getProgramCode(batch.program) === form.program,
+          ),
+    [activeBatches, form.program],
   );
 
   const filteredStudents = useMemo(() => {
@@ -294,13 +299,20 @@ const fetchCRMStudent = async () => {
         (student.name || "").toLowerCase().includes(searchText) ||
         (student.phone || "").includes(searchText);
 
+      const futureJoiner = isFutureJoiner(student);
+
       const matchesStatus =
         statusFilter === "all" ||
-        (statusFilter === "completed"
-          ? student.isCompleted
-          : !student.isCompleted);
+        (statusFilter === "future"
+          ? futureJoiner
+          : statusFilter === "completed"
+            ? student.isCompleted
+            : !student.isCompleted && !futureJoiner);
 
+      // Future Joiners have no assigned program, so the program filter
+      // should not hide them when their tab is selected.
       const matchesProgram =
+        statusFilter === "future" ||
         programFilter === "all" ||
         getProgramCode(student.program) === programFilter;
 
@@ -314,24 +326,21 @@ const fetchCRMStudent = async () => {
 
   function getStudentPayments(studentId) {
     return payments.filter(
-      (payment) =>
-        String(getId(payment.student)) === String(studentId)
+      (payment) => String(getId(payment.student)) === String(studentId),
     );
   }
 
   function getPaidAmount(studentId) {
     return getStudentPayments(studentId).reduce(
-      (total, payment) =>
-        total + Number(payment.amount || 0),
-      0
+      (total, payment) => total + Number(payment.amount || 0),
+      0,
     );
   }
 
   function getBalance(student) {
     return Math.max(
       0,
-      Number(student?.totalFee || 0) -
-        getPaidAmount(student?._id)
+      Number(student?.totalFee || 0) - getPaidAmount(student?._id),
     );
   }
 
@@ -344,9 +353,7 @@ const fetchCRMStudent = async () => {
 
     attendance.forEach((entry) => {
       (entry.records || []).forEach((record) => {
-        if (
-          String(getId(record.student)) === String(studentId)
-        ) {
+        if (String(getId(record.student)) === String(studentId)) {
           result.push({
             date: entry.date,
             batch: entry.batch,
@@ -356,14 +363,12 @@ const fetchCRMStudent = async () => {
       });
     });
 
-    return result.sort((a, b) =>
-      (b.date || "").localeCompare(a.date || "")
-    );
+    return result.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   }
 
   function getAttendedCount(studentId) {
     return getStudentAttendance(studentId).filter(
-      (item) => item.present === true
+      (item) => item.present === true,
     ).length;
   }
 
@@ -380,12 +385,8 @@ const fetchCRMStudent = async () => {
 
   function openAddForm() {
     setEditingStudent(null);
-
-    setForm({
-      ...EMPTY_FORM,
-      program: programs[0]?.code || "COR",
-    });
-
+    setForm({ ...EMPTY_FORM });
+    setNexilaID("");
     setError("");
     setShowForm(true);
   }
@@ -397,8 +398,8 @@ const fetchCRMStudent = async () => {
       name: student.name || "",
       phone: student.phone || "",
       parentPhone: student.parentPhone || "",
-      program: getProgramCode(student.program) || "COR",
-      batch: getId(student.batch) || "",
+      program: getProgramCode(student.program) || PROGRAM_NOT_ASSIGNED,
+      batch: getId(student.batch) || BATCH_NOT_ASSIGNED,
       totalFee: student.totalFee ?? "",
       paid: "",
       mode: "Cash",
@@ -427,18 +428,23 @@ const fetchCRMStudent = async () => {
       return;
     }
 
-    if (
-      form.parentPhone &&
-      !/^\d{10}$/.test(form.parentPhone)
-    ) {
+    if (form.parentPhone && !/^\d{10}$/.test(form.parentPhone)) {
       setError("Enter a valid 10-digit parent phone number");
       return;
     }
 
-    if (!form.batch) {
-      setError("Please select a batch");
+    const hasUnassignedProgram = form.program === PROGRAM_NOT_ASSIGNED;
+
+    const hasUnassignedBatch = !form.batch || form.batch === BATCH_NOT_ASSIGNED;
+
+    if (hasUnassignedProgram !== hasUnassignedBatch) {
+      setError(
+        "Please assign both program and batch, or leave both unassigned.",
+      );
       return;
     }
+
+    const futureJoiner = hasUnassignedProgram && hasUnassignedBatch;
 
     const fee = Number(form.totalFee || 0);
     const paid = Number(form.paid || 0);
@@ -457,8 +463,10 @@ const fetchCRMStudent = async () => {
       name: form.name.trim(),
       phone: form.phone,
       parentPhone: form.parentPhone,
-      program: form.program,
-      batch: form.batch,
+      program: futureJoiner ? PROGRAM_NOT_ASSIGNED : form.program,
+      // batch is an ObjectId reference in MongoDB.
+      // Send null instead of the frontend sentinel string.
+      batch: futureJoiner ? null : form.batch,
       totalFee: fee,
       nextDueDate: form.nextDueDate,
     };
@@ -467,10 +475,7 @@ const fetchCRMStudent = async () => {
 
     try {
       if (editingStudent) {
-        await api.put(
-          `/students/${editingStudent._id}`,
-          payload
-        );
+        await api.put(`/students/${editingStudent._id}`, payload);
 
         setShowForm(false);
         setForm(EMPTY_FORM);
@@ -479,7 +484,7 @@ const fetchCRMStudent = async () => {
 
         const refreshed = await api.get("/students");
         const updated = refreshed.data.find(
-          (item) => item._id === editingStudent._id
+          (item) => item._id === editingStudent._id,
         );
 
         setSelectedStudent(updated || null);
@@ -493,7 +498,7 @@ const fetchCRMStudent = async () => {
 
         if (!studentId) {
           throw new Error(
-            "Student was created, but the server did not return the student ID."
+            "Student was created, but the server did not return the student ID.",
           );
         }
 
@@ -517,9 +522,7 @@ const fetchCRMStudent = async () => {
       }
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to save student"
+        err.response?.data?.message || err.message || "Unable to save student",
       );
     } finally {
       setSaving(false);
@@ -550,7 +553,7 @@ const fetchCRMStudent = async () => {
 
   async function deleteStudent(student) {
     const confirmed = window.confirm(
-      `Remove ${student.name}? Their payment and attendance records may remain.`
+      `Remove ${student.name}? Their payment and attendance records may remain.`,
     );
 
     if (!confirmed) return;
@@ -563,9 +566,7 @@ const fetchCRMStudent = async () => {
 
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to remove student"
-      );
+      setError(err.response?.data?.message || "Unable to remove student");
     }
   }
 
@@ -584,29 +585,21 @@ const fetchCRMStudent = async () => {
       await loadData();
 
       const refreshed = await api.get("/students");
-      const updated = refreshed.data.find(
-        (item) => item._id === student._id
-      );
+      const updated = refreshed.data.find((item) => item._id === student._id);
 
       setSelectedStudent(updated || null);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to update student"
-      );
+      setError(err.response?.data?.message || "Unable to update student");
     }
   }
 
   async function toggleModuleCompleted(student, module) {
     const currentCompleted = student.completedModules || [];
-
-    const alreadyCompleted = isModuleCompleted(
-      student,
-      module._id
-    );
+    const alreadyCompleted = isModuleCompleted(student, module._id);
 
     const updatedModules = alreadyCompleted
       ? currentCompleted.filter(
-          (id) => String(getId(id)) !== String(module._id)
+          (id) => String(getId(id)) !== String(module._id),
         )
       : [...currentCompleted, module._id];
 
@@ -620,15 +613,12 @@ const fetchCRMStudent = async () => {
       await loadData();
 
       const refreshed = await api.get("/students");
-      const updated = refreshed.data.find(
-        (item) => item._id === student._id
-      );
+      const updated = refreshed.data.find((item) => item._id === student._id);
 
       setSelectedStudent(updated || null);
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          "Unable to update module completion"
+        err.response?.data?.message || "Unable to update module completion",
       );
     }
   }
@@ -659,7 +649,7 @@ const fetchCRMStudent = async () => {
 
     if (amount > balance) {
       setError(
-        `Payment cannot exceed the pending balance of ₹${money(balance)}`
+        `Payment cannot exceed the pending balance of ₹${money(balance)}`,
       );
       return;
     }
@@ -677,9 +667,7 @@ const fetchCRMStudent = async () => {
       setShowPaymentForm(false);
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to save payment"
-      );
+      setError(err.response?.data?.message || "Unable to save payment");
     }
   }
 
@@ -690,9 +678,7 @@ const fetchCRMStudent = async () => {
       await api.delete(`/payments/${payment._id}`);
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to delete payment"
-      );
+      setError(err.response?.data?.message || "Unable to delete payment");
     }
   }
 
@@ -701,9 +687,8 @@ const fetchCRMStudent = async () => {
   // --------------------------------------------------
 
   const currentStudent = selectedStudent
-    ? students.find(
-        (item) => item._id === selectedStudent._id
-      ) || selectedStudent
+    ? students.find((item) => item._id === selectedStudent._id) ||
+      selectedStudent
     : null;
 
   const selectedPayments = currentStudent
@@ -750,19 +735,12 @@ const fetchCRMStudent = async () => {
         ) : (
           <div className="student-module-list">
             {modules.map((module) => {
-              const completed = isModuleCompleted(
-                currentStudent,
-                module._id
-              );
-
+              const completed = isModuleCompleted(currentStudent, module._id);
               const topics = module.syllabus || [];
               const totalClasses = getModuleTotalClasses(module);
 
               return (
-                <div
-                  className="card student-module-card"
-                  key={module._id}
-                >
+                <div className="card student-module-card" key={module._id}>
                   <div className="student-section-heading">
                     <div>
                       <h3>{module.name}</h3>
@@ -773,11 +751,7 @@ const fetchCRMStudent = async () => {
                       </p>
                     </div>
 
-                    <span
-                      className={
-                        completed ? "completed" : "not-completed"
-                      }
-                    >
+                    <span className={completed ? "completed" : "not-completed"}>
                       {completed ? "Completed" : "Not completed"}
                     </span>
                   </div>
@@ -787,12 +761,8 @@ const fetchCRMStudent = async () => {
                       <p className="muted">No topics added.</p>
                     ) : (
                       topics.map((topic) => (
-                        <div
-                          className="module-topic"
-                          key={topic._id}
-                        >
-                          {topic.topic} (
-                          {Number(topic.classesRequired || 0)})
+                        <div className="module-topic" key={topic._id}>
+                          {topic.topic} ({Number(topic.classesRequired || 0)})
                         </div>
                       ))
                     )}
@@ -804,9 +774,7 @@ const fetchCRMStudent = async () => {
                       toggleModuleCompleted(currentStudent, module)
                     }
                   >
-                    {completed
-                      ? "Mark not completed"
-                      : "Mark completed"}
+                    {completed ? "Mark not completed" : "Mark completed"}
                   </button>
                 </div>
               );
@@ -828,28 +796,20 @@ const fetchCRMStudent = async () => {
 
     const modules = getStudentModules(currentStudent);
     const completedModules = getCompletedModuleCount(currentStudent);
-
-    const totalRequiredClasses =
-      getTotalRequiredClasses(currentStudent);
-
-    const attendedClasses = getAttendedCount(
-      currentStudent._id
-    );
-
+    const totalRequiredClasses = getTotalRequiredClasses(currentStudent);
+    const attendedClasses = getAttendedCount(currentStudent._id);
     const totalMarkedClasses = selectedAttendance.length;
 
     const paid = getPaidAmount(currentStudent._id);
     const balance = getBalance(currentStudent);
 
     const modulePercentage = modules.length
-      ? Math.round(
-          (completedModules / modules.length) * 100
-        )
+      ? Math.round((completedModules / modules.length) * 100)
       : 0;
 
     const parentWhatsApp = currentStudent.parentPhone
       ? `https://wa.me/91${currentStudent.parentPhone}?text=${encodeURIComponent(
-          `Hello, this is an update about ${currentStudent.name}.`
+          `Hello, this is an update about ${currentStudent.name}.`,
         )}`
       : "";
 
@@ -862,14 +822,14 @@ const fetchCRMStudent = async () => {
           <button
             className="secondary"
             onClick={() => {
-  if (fromBatchId) {
-    navigate(`/batches?batch=${fromBatchId}`);
-  } else {
-    setSelectedStudent(null);
-    setSelectedModule(null);
-    setError('');
-  }
-}}
+              if (fromBatchId) {
+                navigate(`/batches?batch=${fromBatchId}`);
+              } else {
+                setSelectedStudent(null);
+                setSelectedModule(null);
+                setError("");
+              }
+            }}
           >
             ‹ Back
           </button>
@@ -896,29 +856,24 @@ const fetchCRMStudent = async () => {
             <h2>{currentStudent.name}</h2>
 
             <p className="muted">
-              {getProgramCode(currentStudent.program)} ·{" "}
-              {domain?.name || "No domain"} ·{" "}
-              {batch?.name || "No batch"}
+              {getProgramCode(currentStudent.program) || "Program not assigned"}{" "}
+              · {domain?.name || "No domain"} · {batch?.name || "No batch"}
             </p>
 
             <p>
-              <strong>Tutor:</strong>{" "}
-              {tutor?.name || "Not assigned"}
+              <strong>Tutor:</strong> {tutor?.name || "Not assigned"}
             </p>
 
             <p>
-              <strong>Schedule:</strong>{" "}
-              {scheduleText}
+              <strong>Schedule:</strong> {scheduleText}
             </p>
 
             <p>
-              <strong>Batch started:</strong>{" "}
-              {batchStartDate}
+              <strong>Batch started:</strong> {batchStartDate}
             </p>
 
             <p>
-              <strong>Phone:</strong>{" "}
-              {currentStudent.phone || "Not provided"}
+              <strong>Phone:</strong> {currentStudent.phone || "Not provided"}
               {" · "}
               <strong>Parent:</strong>{" "}
               {currentStudent.parentPhone || "Not provided"}
@@ -958,20 +913,12 @@ const fetchCRMStudent = async () => {
 
           <div className="student-profile-status">
             <span
-              className={
-                currentStudent.isCompleted
-                  ? "completed"
-                  : "active"
-              }
+              className={currentStudent.isCompleted ? "completed" : "active"}
             >
-              {currentStudent.isCompleted
-                ? "Course completed"
-                : "Active"}
+              {currentStudent.isCompleted ? "Course completed" : "Active"}
             </span>
 
-            {currentStudent.isPlaced && (
-              <span className="placed">Placed</span>
-            )}
+            {currentStudent.isPlaced && <span className="placed">Placed</span>}
           </div>
         </div>
 
@@ -1015,7 +962,6 @@ const fetchCRMStudent = async () => {
         <div className="card student-attendance-card">
           <div className="student-section-heading">
             <h3>Attendance</h3>
-
             <span className="muted">
               {attendedClasses} of {totalMarkedClasses} marked classes attended
             </span>
@@ -1042,11 +988,7 @@ const fetchCRMStudent = async () => {
                     <tr key={`${item.date}-${index}`}>
                       <td>{item.date}</td>
                       <td>
-                        <span
-                          className={
-                            item.present ? "present" : "absent"
-                          }
-                        >
+                        <span className={item.present ? "present" : "absent"}>
                           {item.present ? "Present" : "Absent"}
                         </span>
                       </td>
@@ -1061,9 +1003,7 @@ const fetchCRMStudent = async () => {
         <div className="student-profile-actions status-actions">
           <button
             className="secondary"
-            onClick={() =>
-              updateStudentStatus(currentStudent, "isCompleted")
-            }
+            onClick={() => updateStudentStatus(currentStudent, "isCompleted")}
           >
             {currentStudent.isCompleted
               ? "Mark course active"
@@ -1081,42 +1021,32 @@ const fetchCRMStudent = async () => {
         <div className="card student-fees-card">
           <div className="student-section-heading">
             <h3>Fees</h3>
-
             <button onClick={openPaymentForm}>+ Add</button>
           </div>
 
           <p className="fee-summary">
-            ₹{money(paid)} paid of ₹
-            {money(currentStudent.totalFee)} · ₹
+            ₹{money(paid)} paid of ₹{money(currentStudent.totalFee)} · ₹
             {money(balance)} due
           </p>
 
           <div className="student-fee-summary">
             <div>
               <span>Total fee</span>
-              <strong>
-                ₹{money(currentStudent.totalFee)}
-              </strong>
+              <strong>₹{money(currentStudent.totalFee)}</strong>
             </div>
 
             <div>
               <span>Paid</span>
-              <strong className="paid-text">
-                ₹{money(paid)}
-              </strong>
+              <strong className="paid-text">₹{money(paid)}</strong>
             </div>
 
             <div>
               <span>Due</span>
-              <strong className="pending-text">
-                ₹{money(balance)}
-              </strong>
+              <strong className="pending-text">₹{money(balance)}</strong>
             </div>
           </div>
 
-          <h3 className="payment-history-title">
-            Payment history
-          </h3>
+          <h3 className="payment-history-title">Payment history</h3>
 
           {selectedPayments.length === 0 ? (
             <p className="empty">No payments recorded.</p>
@@ -1139,31 +1069,29 @@ const fetchCRMStudent = async () => {
                       <td>{payment.date}</td>
                       <td>₹{money(payment.amount)}</td>
                       <td>{payment.mode}</td>
-                  <td>
-            <div className="student-receipt-actions">
-              {/* <span>
-                {payment.receiptNumber || "—"}
-              </span> */}
-
-              <button
-                type="button"
-                className="secondary small"
-                onClick={() =>
-                  downloadFeeReceipt(
-                    {
-                      ...currentStudent,
-                      batch,
-                      program: getProgramCode(currentStudent.program),
-                    },
-                    payment,
-                    selectedPayments
-                  )
-                }
-              >
-                Download Receipt
-              </button>
-            </div>
-          </td>
+                      <td>
+                        <div className="student-receipt-actions">
+                          <button
+                            type="button"
+                            className="secondary small"
+                            onClick={() =>
+                              downloadFeeReceipt(
+                                {
+                                  ...currentStudent,
+                                  batch,
+                                  program: getProgramCode(
+                                    currentStudent.program,
+                                  ),
+                                },
+                                payment,
+                                selectedPayments,
+                              )
+                            }
+                          >
+                            Download Receipt
+                          </button>
+                        </div>
+                      </td>
                       <td>
                         <button
                           className="danger small"
@@ -1183,10 +1111,7 @@ const fetchCRMStudent = async () => {
         {/* ADD PAYMENT MODAL */}
 
         {showPaymentForm && (
-          <Modal
-            title="Add Payment"
-            onClose={() => setShowPaymentForm(false)}
-          >
+          <Modal title="Add Payment" onClose={() => setShowPaymentForm(false)}>
             <form className="formgrid" onSubmit={savePayment}>
               <label className="field">
                 Amount
@@ -1266,7 +1191,6 @@ const fetchCRMStudent = async () => {
 
               <div className="row">
                 <button type="submit">Save payment</button>
-
                 <button
                   type="button"
                   className="secondary"
@@ -1282,12 +1206,8 @@ const fetchCRMStudent = async () => {
         {/* EDIT STUDENT MODAL */}
 
         {showForm && (
-          <Modal
-            title="Edit Student"
-            onClose={() => setShowForm(false)}
-          >
+          <Modal title="Edit Student" onClose={() => setShowForm(false)}>
             <form className="formgrid" onSubmit={saveStudent}>
-              
               <StudentFields
                 form={form}
                 updateForm={updateForm}
@@ -1301,9 +1221,7 @@ const fetchCRMStudent = async () => {
                 <input
                   type="date"
                   value={form.nextDueDate}
-                  onChange={(e) =>
-                    updateForm("nextDueDate", e.target.value)
-                  }
+                  onChange={(e) => updateForm("nextDueDate", e.target.value)}
                 />
               </label>
 
@@ -1354,15 +1272,14 @@ const fetchCRMStudent = async () => {
       <div className="student-filter-row">
         <div className="student-segment">
           {[
+            ["future", "Future Joiners"],
             ["active", "Active"],
             ["completed", "Completed"],
             ["all", "All"],
           ].map(([value, label]) => (
             <button
               key={value}
-              className={
-                statusFilter === value ? "selected" : "secondary"
-              }
+              className={statusFilter === value ? "selected" : "secondary"}
               onClick={() => setStatusFilter(value)}
             >
               {label}
@@ -1392,6 +1309,15 @@ const fetchCRMStudent = async () => {
         <p className="empty">Loading students...</p>
       ) : filteredStudents.length === 0 ? (
         <div className="card empty">No students to show.</div>
+      ) : statusFilter === "future" ? (
+        <FutureJoiners
+          students={filteredStudents}
+          onSelectStudent={(student) => {
+            setSelectedStudent(student);
+            setSelectedModule(null);
+            setError("");
+          }}
+        />
       ) : (
         <div className="student-list">
           {filteredStudents.map((student) => {
@@ -1418,18 +1344,15 @@ const fetchCRMStudent = async () => {
 
                   <p>
                     {getProgramCode(student.program)} ·{" "}
-                    {domain?.name || "No domain"} ·{" "}
-                    {batch?.name || "No batch"}
+                    {domain?.name || "No domain"} · {batch?.name || "No batch"}
                   </p>
 
                   <p>
-                    <strong>Tutor:</strong>{" "}
-                    {tutor?.name || "Not assigned"}
+                    <strong>Tutor:</strong> {tutor?.name || "Not assigned"}
                   </p>
 
                   <p>
-                    <strong>Schedule:</strong>{" "}
-                    {getBatchSchedule(batch)}
+                    <strong>Schedule:</strong> {getBatchSchedule(batch)}
                   </p>
 
                   <p>
@@ -1456,25 +1379,28 @@ const fetchCRMStudent = async () => {
           title={editingStudent ? "Edit Student" : "Register Student"}
           onClose={() => setShowForm(false)}
         >
-          <div className="crm-fetch-section">
-  <label className="field">
-    Nexila ID
-    <input
-      type="text"
-      placeholder="Example: NT26127"
-      value={nexilaID}
-      onChange={(e) => setNexilaID(e.target.value)}
-    />
-  </label>
+          {!editingStudent && (
+            <div className="crm-fetch-section">
+              <label className="field">
+                Nexila ID
+                <input
+                  type="text"
+                  placeholder="Example: NT26127"
+                  value={nexilaID}
+                  onChange={(e) => setNexilaID(e.target.value)}
+                />
+              </label>
 
-  <button
-    type="button"
-    onClick={fetchCRMStudent}
-    disabled={fetchingCRM}
-  >
-    {fetchingCRM ? "Fetching..." : "Fetch CRM Student"}
-  </button>
-</div>
+              <button
+                type="button"
+                onClick={fetchCRMStudent}
+                disabled={fetchingCRM}
+              >
+                {fetchingCRM ? "Fetching..." : "Fetch CRM Student"}
+              </button>
+            </div>
+          )}
+
           <form className="formgrid" onSubmit={saveStudent}>
             <StudentFields
               form={form}
@@ -1492,9 +1418,7 @@ const fetchCRMStudent = async () => {
                     type="number"
                     min="0"
                     value={form.paid}
-                    onChange={(e) =>
-                      updateForm("paid", e.target.value)
-                    }
+                    onChange={(e) => updateForm("paid", e.target.value)}
                   />
                 </label>
 
@@ -1503,9 +1427,7 @@ const fetchCRMStudent = async () => {
                     Payment mode
                     <select
                       value={form.mode}
-                      onChange={(e) =>
-                        updateForm("mode", e.target.value)
-                      }
+                      onChange={(e) => updateForm("mode", e.target.value)}
                     >
                       <option>Cash</option>
                       <option>UPI</option>
@@ -1522,9 +1444,8 @@ const fetchCRMStudent = async () => {
                     {money(
                       Math.max(
                         0,
-                        Number(form.totalFee || 0) -
-                          Number(form.paid || 0)
-                      )
+                        Number(form.totalFee || 0) - Number(form.paid || 0),
+                      ),
                     )}
                   </strong>
                 </div>
@@ -1536,9 +1457,7 @@ const fetchCRMStudent = async () => {
               <input
                 type="date"
                 value={form.nextDueDate}
-                onChange={(e) =>
-                  updateForm("nextDueDate", e.target.value)
-                }
+                onChange={(e) => updateForm("nextDueDate", e.target.value)}
               />
             </label>
 
@@ -1575,23 +1494,17 @@ const fetchCRMStudent = async () => {
 
             <label className="field">
               Username
-              <input
-                readOnly
-                value={createdCredentials.username}
-              />
+              <input readOnly value={createdCredentials.username} />
             </label>
 
             <label className="field">
               Initial password
-              <input
-                readOnly
-                value={createdCredentials.password}
-              />
+              <input readOnly value={createdCredentials.password} />
             </label>
 
             <p className="muted">
-              Share these login details with the student. They will
-              be asked to change their password after their first login.
+              Share these login details with the student. They will be asked to
+              change their password after their first login.
             </p>
 
             <button type="button" onClick={copyCredentials}>
@@ -1623,6 +1536,8 @@ function StudentFields({
   availableBatches,
   editing,
 }) {
+  const programNotAssigned = form.program === PROGRAM_NOT_ASSIGNED;
+
   return (
     <>
       <label className="field">
@@ -1656,10 +1571,7 @@ function StudentFields({
           inputMode="numeric"
           value={form.parentPhone}
           onChange={(e) =>
-            updateForm(
-              "parentPhone",
-              e.target.value.replace(/\D/g, "")
-            )
+            updateForm("parentPhone", e.target.value.replace(/\D/g, ""))
           }
           placeholder="Optional"
         />
@@ -1668,14 +1580,20 @@ function StudentFields({
       <label className="field">
         Program
         <select
-          required
-          value={form.program}
+          value={form.program || PROGRAM_NOT_ASSIGNED}
           onChange={(e) => {
-            updateForm("program", e.target.value);
-            updateForm("batch", "");
+            const selectedProgram = e.target.value;
+
+            updateForm("program", selectedProgram);
+            updateForm(
+              "batch",
+              selectedProgram === PROGRAM_NOT_ASSIGNED
+                ? BATCH_NOT_ASSIGNED
+                : "",
+            );
           }}
         >
-          <option value="">Select program</option>
+          <option value={PROGRAM_NOT_ASSIGNED}>Select program</option>
 
           {programs.map((program) => {
             const code = getProgramCode(program);
@@ -1692,11 +1610,16 @@ function StudentFields({
       <label className="field">
         Batch
         <select
-          required
-          value={form.batch}
+          required={!programNotAssigned}
+          disabled={programNotAssigned}
+          value={form.batch || ""}
           onChange={(e) => updateForm("batch", e.target.value)}
         >
-          <option value="">Select active batch</option>
+          {programNotAssigned ? (
+            <option value={BATCH_NOT_ASSIGNED}>Batch not assigned</option>
+          ) : (
+            <option value="">Select active batch</option>
+          )}
 
           {availableBatches.map((batch) => (
             <option key={batch._id} value={batch._id}>
@@ -1704,8 +1627,7 @@ function StudentFields({
             </option>
           ))}
         </select>
-
-        {availableBatches.length === 0 && (
+        {!programNotAssigned && availableBatches.length === 0 && (
           <small>No active batches available for this program.</small>
         )}
       </label>
