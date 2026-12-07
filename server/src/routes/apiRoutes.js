@@ -125,7 +125,7 @@ r.post("/payments", admin, asyncHandler(addPayment));
 r.delete("/payments/:id", admin, asyncHandler(remove(Payment)));
 
 // USER MANAGEMENT ROUTES
-r.get("/users", superAdmin, asyncHandler(users));
+r.get("/users", admin, asyncHandler(users));
 r.post("/users", superAdmin, asyncHandler(addUser));
 r.put("/users/:id", superAdmin, asyncHandler(editUser));
 // STUDENT PERSONAL ATTENDANCE
