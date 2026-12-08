@@ -40,6 +40,14 @@ function getDateRange(type, customFrom, customTo) {
     case "today":
       return { from: today(), to: today() };
 
+    case "yesterday": {
+      const yesterday = new Date(year, month, now.getDate() - 1);
+      return {
+        from: dateString(yesterday),
+        to: dateString(yesterday),
+      };
+    }
+
     case "thisWeek":
       start = new Date(year, month, now.getDate() - ((day + 6) % 7));
       end = new Date(year, month, now.getDate());
@@ -133,7 +141,7 @@ function getLongAbsentees(students, attendance) {
 export default function TutorOverview() {
   const { user } = useAuth();
 
-  const [rangeType, setRangeType] = useState("all");
+  const [rangeType, setRangeType] = useState("today");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
 
@@ -287,6 +295,34 @@ export default function TutorOverview() {
     0
   );
 
+  // NOT MARKED: Count active students without a valid
+  // attendance record in each tutor's session.
+  const notMarked = filteredAttendance.reduce((total, session) => {
+    const sessionBatchId = getId(session.batch);
+
+    const sessionStudents = myStudents.filter(
+      (student) =>
+        !student.isCompleted &&
+        getId(student.batch) === sessionBatchId &&
+        (!student.joinedDate || student.joinedDate <= session.date)
+    );
+
+    const records = session.records || [];
+
+    const sessionNotMarked = sessionStudents.filter((student) => {
+      const record = records.find(
+        (item) => getId(item.student) === String(student._id)
+      );
+
+      return (
+        !record ||
+        (record.present !== true && record.present !== false)
+      );
+    }).length;
+
+    return total + sessionNotMarked;
+  }, 0);
+
   const internshipBatches = filteredBatches.filter(
     (batch) => batch.program === "INT"
   );
@@ -329,6 +365,13 @@ export default function TutorOverview() {
   }
 
   const stats = [
+    { label: "Present", value: present, color: "green" },
+    { label: "Absent", value: absent, color: "orange" },
+
+    // Show Not Marked only for Today and Yesterday.
+    ...(rangeType === "today" || rangeType === "yesterday"
+      ? [{ label: "Not Marked", value: notMarked }]
+      : []),
     { label: "Students", value: filteredStudents.length },
     { label: "Active batches", value: filteredBatches.length },
     {
@@ -336,8 +379,7 @@ export default function TutorOverview() {
       value: internshipBatches.length,
     },
     { label: "Domains", value: domainIds.size },
-    { label: "Present", value: present, color: "green" },
-    { label: "Absent", value: absent, color: "orange" },
+    
   ];
 
   return (
@@ -356,7 +398,7 @@ export default function TutorOverview() {
           <strong>{myStudents.length}</strong>
 
           <small className="overall-label">
-            Overall Statistics
+            Overall Students
           </small>
         </article>
 
@@ -372,7 +414,7 @@ export default function TutorOverview() {
           </strong>
 
           <small className="overall-label">
-            Overall Statistics
+            Overall Students
           </small>
         </article>
 
@@ -384,14 +426,16 @@ export default function TutorOverview() {
           value={rangeType}
           onChange={(e) => setRangeType(e.target.value)}
         >
-          <option value="all">All dates</option>
+          
           <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
           <option value="thisWeek">This week</option>
           <option value="lastWeek">Last week</option>
           <option value="thisMonth">This month</option>
           <option value="lastMonth">Last month</option>
           <option value="thisYear">This year</option>
           <option value="lastYear">Last year</option>
+          <option value="all">All dates</option>
           <option value="custom">Custom range</option>
         </select>
 

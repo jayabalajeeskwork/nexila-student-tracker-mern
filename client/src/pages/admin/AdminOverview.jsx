@@ -160,7 +160,7 @@ export default function AdminOverview() {
   const [tutors, setTutors] = useState([]);
   const [domains, setDomains] = useState([]);
 
-  const [period, setPeriod] = useState("all");
+  const [period, setPeriod] = useState("today");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
 
@@ -228,7 +228,7 @@ export default function AdminOverview() {
         batch.status === "active" && inRange(batch.startDate)
     );
 
-    // NEW LOGIC: Active batches up to selected period end.
+    // Active batches up to selected period end.
     const activeBatchIds = new Set(
       batches
         .filter(
@@ -239,13 +239,26 @@ export default function AdminOverview() {
         .map((batch) => String(batch._id))
     );
 
-    // NEW LOGIC: Total active students.
+    // EXISTING LOGIC: Active students for the selected period.
     const activeStudents = students.filter(
       (student) =>
         !student.isCompleted &&
         (!student.joinedDate ||
           student.joinedDate <= (range ? range[1] : today())) &&
         activeBatchIds.has(getStudentBatchId(student))
+    );
+
+    // NEW LOGIC: Overall current active students.
+    const overallActiveBatchIds = new Set(
+      batches
+        .filter((batch) => batch.status === "active")
+        .map((batch) => String(batch._id))
+    );
+
+    const currentActiveStudents = students.filter(
+      (student) =>
+        !student.isCompleted &&
+        overallActiveBatchIds.has(getStudentBatchId(student))
     );
 
     // EXISTING LOGIC: Calculate all-time payments for each student.
@@ -284,17 +297,14 @@ export default function AdminOverview() {
     let present = 0;
     let absent = 0;
 
+    // NEW LOGIC: Not Marked attendance count.
+    let notMarked = 0;
+
     // NEW LOGIC: Count unique active students who attended.
     const activePresentStudentIds = new Set();
 
     attendance.forEach((session) => {
       if (!inRange(session.date)) return;
-
-      // Existing attendance calculation - unchanged.
-      session.records?.forEach((record) => {
-        if (record.present === true) present++;
-        if (record.present === false) absent++;
-      });
 
       const batchId = getId(session.batch);
 
@@ -309,6 +319,25 @@ export default function AdminOverview() {
           )
           .map((student) => String(student._id))
       );
+
+      // Existing Present and Absent calculation - unchanged.
+      session.records?.forEach((record) => {
+        if (record.present === true) present++;
+        if (record.present === false) absent++;
+      });
+
+      // Count students who have no valid attendance mark in this session.
+      const markedRecords = session.records || [];
+
+      sessionStudentIds.forEach((studentId) => {
+        const record = markedRecords.find(
+          (item) => getId(item.student) === studentId
+        );
+
+        if (!record || (record.present !== true && record.present !== false)) {
+          notMarked++;
+        }
+      });
 
       // Count each present student only once.
       session.records?.forEach((record) => {
@@ -356,20 +385,20 @@ export default function AdminOverview() {
       activeBatches,
       internshipBatches,
 
-      // New active student values.
       activeStudents,
+      currentActiveStudents,
       activePresent,
       activeAbsent,
       activeExpectedPresent,
       activeExpectedAbsent,
       activeAttendancePercentage,
 
-      // Existing values.
       revenue,
       collected,
       pending,
       present,
       absent,
+      notMarked,
     };
   }, [
     students,
@@ -405,16 +434,35 @@ export default function AdminOverview() {
 
   return (
     <section className="overview-page">
+
+      {/* OVERVIEW HEADING */}
       <div className="overview-header">
         <h2>Overview</h2>
+      </div>
 
+      {/* TWO STUDENT CARDS */}
+      <div className="overview-grid">
+        <article className="card stat student-count-card">
+          <small>Total Students of Nexila</small>
+          <strong>{students.length}</strong>
+          <small className="overall-label">Overall Students</small>
+        </article>
+
+        <article className="card stat student-count-card">
+          <small>Current Active Students of Nexila</small>
+          <strong>{dashboard.currentActiveStudents.length}</strong>
+          <small className="overall-label">Overall Students</small>
+        </article>
+      </div>
+
+      {/* DATE DROPDOWN - AFTER TWO STUDENT CARDS */}
+      <div className="overview-header">
         <select
           className="overview-period"
           aria-label="Date filter"
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
         >
-          <option value="all">All dates</option>
           <option value="today">Today</option>
           <option value="yesterday">Yesterday</option>
           <option value="week">This week</option>
@@ -423,10 +471,12 @@ export default function AdminOverview() {
           <option value="lastMonth">Last month</option>
           <option value="year">This year</option>
           <option value="lastYear">Last year</option>
+          <option value="all">All dates</option>
           <option value="custom">Custom range</option>
         </select>
       </div>
 
+      {/* CUSTOM DATE RANGE */}
       {period === "custom" && (
         <div className="overview-custom-range">
           <label>
@@ -451,47 +501,53 @@ export default function AdminOverview() {
         </div>
       )}
 
+      {/*
       <div className="overview-grid">
+        <article className="card stat">
+          <small>Total Active Students</small>
+          <strong>{dashboard.activeStudents.length}</strong>
+        </article>
 
-<article className="card stat student-count-card">
-  <small>Total Students of Nexila</small>
-  <strong>{students.length}</strong>
-  <small className="overall-label">Overall Statistics</small>
-</article>
+        <article className="card stat">
+          <small>Active Present</small>
+          <strong className="overview-present">
+            {dashboard.activePresent} / {dashboard.activeExpectedPresent}
+          </strong>
+          <small>Attendance: {dashboard.activeAttendancePercentage}%</small>
+          <small>Expected: {dashboard.activeExpectedPresent}</small>
+        </article>
 
-<article className="card stat student-count-card">
-  <small>Current Active Students of Nexila</small>
-  <strong>
-    {students.filter((student) => !student.isCompleted).length}
-  </strong>
-  <small className="overall-label">Overall Statistics</small>
-</article>
+        <article className="card stat">
+          <small>Active Absent</small>
+          <strong className="overview-absent">{dashboard.activeAbsent}</strong>
+          <small>Expected Absent: {dashboard.activeExpectedAbsent}</small>
+        </article>
+      </div>
+      */}
 
-{/*
-<div className="overview-grid">
-  <article className="card stat">
-    <small>Total Active Students</small>
-    <strong>{dashboard.activeStudents.length}</strong>
-  </article>
+      {/* EXISTING STATISTICS CARDS - PRESERVED */}
+      <div className="overview-grid">
+      <article className="card stat">
+          <small>Present</small>
+          <strong className="overview-present">
+            {dashboard.present}
+          </strong>
+        </article>
 
-  <article className="card stat">
-    <small>Active Present</small>
-    <strong className="overview-present">
-      {dashboard.activePresent} / {dashboard.activeExpectedPresent}
-    </strong>
-    <small>Attendance: {dashboard.activeAttendancePercentage}%</small>
-    <small>Expected: {dashboard.activeExpectedPresent}</small>
-  </article>
+        <article className="card stat">
+          <small>Absent</small>
+          <strong className="overview-absent">
+            {dashboard.absent}
+          </strong>
+        </article>
 
-  <article className="card stat">
-    <small>Active Absent</small>
-    <strong className="overview-absent">{dashboard.activeAbsent}</strong>
-    <small>Expected Absent: {dashboard.activeExpectedAbsent}</small>
-  </article>
-</div>
-*/}
-
-        {/* EXISTING CARDS - PRESERVED */}
+        {/* Not Marked appears only for Today and Yesterday. */}
+        {(period === "today" || period === "yesterday") && (
+          <article className="card stat">
+            <small>Not Marked</small>
+            <strong>{dashboard.notMarked}</strong>
+          </article>
+        )}
         <article className="card stat">
           <small>Students</small>
           <strong>{dashboard.periodStudents.length}</strong>
@@ -517,19 +573,7 @@ export default function AdminOverview() {
           <strong>{domains.length}</strong>
         </article>
 
-        <article className="card stat">
-          <small>Present</small>
-          <strong className="overview-present">
-            {dashboard.present}
-          </strong>
-        </article>
-
-        <article className="card stat">
-          <small>Absent</small>
-          <strong className="overview-absent">
-            {dashboard.absent}
-          </strong>
-        </article>
+        
       </div>
 
       {/* EXISTING FINANCE CARDS - PRESERVED */}
