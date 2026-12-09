@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import api from "../../api/http";
 import { money } from "../../utils/helpers";
@@ -51,22 +50,20 @@ const getRange = (period, customFrom, customTo) => {
     }
 
     case "month":
-      return [
-        `${year}-${String(month + 1).padStart(2, "0")}-01`,
-        current,
-      ];
+      return [`${year}-${String(month + 1).padStart(2, "0")}-01`, current];
 
     case "lastMonth": {
       const first = new Date(year, month - 1, 1);
       const last = new Date(year, month, 0);
 
       const from = `${first.getFullYear()}-${String(
-        first.getMonth() + 1
+        first.getMonth() + 1,
       ).padStart(2, "0")}-01`;
 
-      const to = `${last.getFullYear()}-${String(
-        last.getMonth() + 1
-      ).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
+      const to = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(
+        2,
+        "0",
+      )}-${String(last.getDate()).padStart(2, "0")}`;
 
       return [from, to];
     }
@@ -112,8 +109,7 @@ const getLongAbsentees = (students, attendance) => {
   Object.entries(sessionsByBatch).forEach(([batchId, sessions]) => {
     const batchStudents = students.filter(
       (student) =>
-        getStudentBatchId(student) === batchId &&
-        !student.isCompleted
+        getStudentBatchId(student) === batchId && !student.isCompleted,
     );
 
     sessions.sort((a, b) => b.date.localeCompare(a.date));
@@ -123,7 +119,7 @@ const getLongAbsentees = (students, attendance) => {
 
       for (const session of sessions) {
         const record = session.records?.find(
-          (item) => getId(item.student) === String(student._id)
+          (item) => getId(item.student) === String(student._id),
         );
 
         // A missing attendance entry breaks the consecutive-class streak.
@@ -141,9 +137,7 @@ const getLongAbsentees = (students, attendance) => {
           ...student,
           streak,
           batchName:
-            typeof student.batch === "object"
-              ? student.batch.name
-              : "—",
+            typeof student.batch === "object" ? student.batch.name : "—",
         });
       }
     });
@@ -196,9 +190,7 @@ export default function AdminOverview() {
         setTutors(tutorsRes.data);
         setDomains(domainsRes.data);
       } catch (err) {
-        setError(
-          err.response?.data?.message || "Unable to load overview"
-        );
+        setError(err.response?.data?.message || "Unable to load overview");
       } finally {
         setLoading(false);
       }
@@ -219,13 +211,12 @@ export default function AdminOverview() {
 
     // EXISTING LOGIC: Students who joined during selected period.
     const periodStudents = students.filter((student) =>
-      inRange(student.joinedDate)
+      inRange(student.joinedDate),
     );
 
     // EXISTING LOGIC: Active batches started during selected period.
     const activeBatches = batches.filter(
-      (batch) =>
-        batch.status === "active" && inRange(batch.startDate)
+      (batch) => batch.status === "active" && inRange(batch.startDate),
     );
 
     // Active batches up to selected period end.
@@ -234,9 +225,9 @@ export default function AdminOverview() {
         .filter(
           (batch) =>
             batch.status === "active" &&
-            (!range || batch.startDate <= range[1])
+            (!range || batch.startDate <= range[1]),
         )
-        .map((batch) => String(batch._id))
+        .map((batch) => String(batch._id)),
     );
 
     // EXISTING LOGIC: Active students for the selected period.
@@ -245,20 +236,20 @@ export default function AdminOverview() {
         !student.isCompleted &&
         (!student.joinedDate ||
           student.joinedDate <= (range ? range[1] : today())) &&
-        activeBatchIds.has(getStudentBatchId(student))
+        activeBatchIds.has(getStudentBatchId(student)),
     );
 
     // NEW LOGIC: Overall current active students.
     const overallActiveBatchIds = new Set(
       batches
         .filter((batch) => batch.status === "active")
-        .map((batch) => String(batch._id))
+        .map((batch) => String(batch._id)),
     );
 
     const currentActiveStudents = students.filter(
       (student) =>
         !student.isCompleted &&
-        overallActiveBatchIds.has(getStudentBatchId(student))
+        overallActiveBatchIds.has(getStudentBatchId(student)),
     );
 
     // EXISTING LOGIC: Calculate all-time payments for each student.
@@ -276,7 +267,7 @@ export default function AdminOverview() {
     // EXISTING LOGIC: Revenue and pending for period students.
     const revenue = periodStudents.reduce(
       (total, student) => total + Number(student.totalFee || 0),
-      0
+      0,
     );
 
     const pending = periodStudents.reduce((total, student) => {
@@ -288,10 +279,7 @@ export default function AdminOverview() {
     // EXISTING LOGIC: Money received during selected period.
     const collected = payments
       .filter((payment) => inRange(payment.date))
-      .reduce(
-        (total, payment) => total + Number(payment.amount || 0),
-        0
-      );
+      .reduce((total, payment) => total + Number(payment.amount || 0), 0);
 
     // EXISTING LOGIC: Attendance for selected period.
     let present = 0;
@@ -302,6 +290,9 @@ export default function AdminOverview() {
 
     // NEW LOGIC: Count unique active students who attended.
     const activePresentStudentIds = new Set();
+
+    // NEW LOGIC: Track students with a valid attendance mark.
+    const markedStudentIds = new Set();
 
     attendance.forEach((session) => {
       if (!inRange(session.date)) return;
@@ -314,28 +305,24 @@ export default function AdminOverview() {
           .filter(
             (student) =>
               getStudentBatchId(student) === batchId &&
-              (!student.joinedDate ||
-                student.joinedDate <= session.date)
+              (!student.joinedDate || student.joinedDate <= session.date),
           )
-          .map((student) => String(student._id))
+          .map((student) => String(student._id)),
       );
 
       // Existing Present and Absent calculation - unchanged.
       session.records?.forEach((record) => {
         if (record.present === true) present++;
         if (record.present === false) absent++;
-      });
 
-      // Count students who have no valid attendance mark in this session.
-      const markedRecords = session.records || [];
+        const studentId = getId(record.student);
 
-      sessionStudentIds.forEach((studentId) => {
-        const record = markedRecords.find(
-          (item) => getId(item.student) === studentId
-        );
-
-        if (!record || (record.present !== true && record.present !== false)) {
-          notMarked++;
+        // Count students with a valid Present or Absent mark.
+        if (
+          sessionStudentIds.has(studentId) &&
+          (record.present === true || record.present === false)
+        ) {
+          markedStudentIds.add(studentId);
         }
       });
 
@@ -343,14 +330,15 @@ export default function AdminOverview() {
       session.records?.forEach((record) => {
         const studentId = getId(record.student);
 
-        if (
-          sessionStudentIds.has(studentId) &&
-          record.present === true
-        ) {
+        if (sessionStudentIds.has(studentId) && record.present === true) {
           activePresentStudentIds.add(studentId);
         }
       });
     });
+
+    // All active students start as Not Marked.
+    // Students marked Present or Absent are removed from this count.
+    notMarked = Math.max(0, activeStudents.length - markedStudentIds.size);
 
     // Unique active students present in selected date range.
     const activePresent = activePresentStudentIds.size;
@@ -359,10 +347,7 @@ export default function AdminOverview() {
     const activeExpectedPresent = activeStudents.length;
 
     // Absent = Expected students - Present students.
-    const activeAbsent = Math.max(
-      0,
-      activeExpectedPresent - activePresent
-    );
+    const activeAbsent = Math.max(0, activeExpectedPresent - activePresent);
 
     // Expected absent is always zero as requested.
     const activeExpectedAbsent = 0;
@@ -370,14 +355,12 @@ export default function AdminOverview() {
     // Attendance percentage.
     const activeAttendancePercentage =
       activeExpectedPresent > 0
-        ? Math.round(
-            (activePresent / activeExpectedPresent) * 100
-          )
+        ? Math.round((activePresent / activeExpectedPresent) * 100)
         : 0;
 
     // EXISTING LOGIC: Active internship batches.
     const internshipBatches = activeBatches.filter(
-      (batch) => batch.program === "INT"
+      (batch) => batch.program === "INT",
     );
 
     return {
@@ -400,18 +383,11 @@ export default function AdminOverview() {
       absent,
       notMarked,
     };
-  }, [
-    students,
-    batches,
-    payments,
-    attendance,
-    range?.[0],
-    range?.[1],
-  ]);
+  }, [students, batches, payments, attendance, range?.[0], range?.[1]]);
 
   const longAbsentees = useMemo(
     () => getLongAbsentees(students, attendance),
-    [students, attendance]
+    [students, attendance],
   );
 
   if (loading) {
@@ -434,7 +410,6 @@ export default function AdminOverview() {
 
   return (
     <section className="overview-page">
-
       {/* OVERVIEW HEADING */}
       <div className="overview-header">
         <h2>Overview</h2>
@@ -451,7 +426,7 @@ export default function AdminOverview() {
         <article className="card stat student-count-card">
           <small>Current Active Students of Nexila</small>
           <strong>{dashboard.currentActiveStudents.length}</strong>
-          <small className="overall-label">Overall Students</small>
+          <small className="overall-label">Students in Ongoing Batches</small>
         </article>
       </div>
 
@@ -527,18 +502,14 @@ export default function AdminOverview() {
 
       {/* EXISTING STATISTICS CARDS - PRESERVED */}
       <div className="overview-grid">
-      <article className="card stat">
+        <article className="card stat">
           <small>Present</small>
-          <strong className="overview-present">
-            {dashboard.present}
-          </strong>
+          <strong className="overview-present">{dashboard.present}</strong>
         </article>
 
         <article className="card stat">
           <small>Absent</small>
-          <strong className="overview-absent">
-            {dashboard.absent}
-          </strong>
+          <strong className="overview-absent">{dashboard.absent}</strong>
         </article>
 
         {/* Not Marked appears only for Today and Yesterday. */}
@@ -548,6 +519,17 @@ export default function AdminOverview() {
             <strong>{dashboard.notMarked}</strong>
           </article>
         )}
+
+        {/* Not Marked appears only for Today and Yesterday. */}
+        {(period === "today" || period === "yesterday") && (
+          <article className="card stat">
+            <small>Total Students for Attendance - {period}</small>
+            <strong>
+              {dashboard.present + dashboard.absent + dashboard.notMarked}
+            </strong>
+          </article>
+        )}
+
         <article className="card stat">
           <small>Students</small>
           <strong>{dashboard.periodStudents.length}</strong>
@@ -572,8 +554,6 @@ export default function AdminOverview() {
           <small>Domains</small>
           <strong>{domains.length}</strong>
         </article>
-
-        
       </div>
 
       {/* EXISTING FINANCE CARDS - PRESERVED */}
@@ -624,10 +604,7 @@ export default function AdminOverview() {
         ) : (
           <div className="overview-absentee-list">
             {longAbsentees.map((student) => (
-              <div
-                className="overview-absentee-item"
-                key={student._id}
-              >
+              <div className="overview-absentee-item" key={student._id}>
                 <div>
                   <strong>{student.name}</strong>
                   <p>

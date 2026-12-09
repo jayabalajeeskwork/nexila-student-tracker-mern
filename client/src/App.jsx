@@ -29,15 +29,25 @@ export default function App() {
           </Protected>
         }
       >
-        <Route index element={<Dashboard />} />
-  <Route
-  path="overview"
-  element={
-    <Protected roles={["superadmin", "admin", "tutor", "student"]}>
-      <Overview />
-    </Protected>
-  }
-/>
+        {/* <Route index element={<Dashboard />} /> */}
+        <Route index element={<Overview />} />
+        <Route
+          path="nexiladashboard"
+          element={
+            <Protected roles={["superadmin", "admin", "tutor", "student"]}>
+              <Dashboard />
+            </Protected>
+          }
+        />
+
+        <Route
+          path="overview"
+          element={
+            <Protected roles={["superadmin", "admin", "tutor", "student"]}>
+              <Overview />
+            </Protected>
+          }
+        />
         <Route
           path="students"
           element={

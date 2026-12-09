@@ -1,6 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../api/http";
 import Modal from "../../components/Modal";
 import "./TutorStudents.css";
@@ -35,16 +34,12 @@ const getProgramCode = (program) =>
     ? program.code || program.value || program.name || ""
     : program || "";
 
-const money = (value) =>
-  Number(value || 0).toLocaleString("en-IN");
+const money = (value) => Number(value || 0).toLocaleString("en-IN");
 
 function getBatchSchedule(batch) {
   if (!batch) return "Schedule not available";
 
-  const days =
-    batch.scheduleType === "weekend"
-      ? "Sat–Sun"
-      : "Mon–Fri";
+  const days = batch.scheduleType === "weekend" ? "Sat–Sun" : "Mon–Fri";
 
   return `${days} · ${batch.timing || "Timing not set"}`;
 }
@@ -93,10 +88,10 @@ export default function TutorStudents() {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [paymentForm, setPaymentForm] = useState(EMPTY_PAYMENT);
   const navigate = useNavigate();
-const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-const requestedStudentId = searchParams.get('student');
-const fromBatchId = searchParams.get('fromBatch');
+  const requestedStudentId = searchParams.get("student");
+  const fromBatchId = searchParams.get("fromBatch");
 
   // --------------------------------------------------
   // LOAD DATA
@@ -129,12 +124,10 @@ const fromBatchId = searchParams.get('fromBatch');
       setDomains(Array.isArray(domainRes.data) ? domainRes.data : []);
       setPayments(Array.isArray(paymentRes.data) ? paymentRes.data : []);
       setAttendance(
-        Array.isArray(attendanceRes.data) ? attendanceRes.data : []
+        Array.isArray(attendanceRes.data) ? attendanceRes.data : [],
       );
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to load student data"
-      );
+      setError(err.response?.data?.message || "Unable to load student data");
     } finally {
       setLoading(false);
     }
@@ -144,17 +137,17 @@ const fromBatchId = searchParams.get('fromBatch');
     loadData();
   }, []);
   useEffect(() => {
-  if (!requestedStudentId || students.length === 0) return;
+    if (!requestedStudentId || students.length === 0) return;
 
-  const student = students.find(
-    s => String(s._id) === String(requestedStudentId)
-  );
+    const student = students.find(
+      (s) => String(s._id) === String(requestedStudentId),
+    );
 
-  if (student) {
-    setSelectedStudent(student);
-    setSelectedModule(null);
-  }
-}, [requestedStudentId, students]);
+    if (student) {
+      setSelectedStudent(student);
+      setSelectedModule(null);
+    }
+  }, [requestedStudentId, students]);
 
   // --------------------------------------------------
   // STUDENT, BATCH AND DOMAIN HELPERS
@@ -164,9 +157,7 @@ const fromBatchId = searchParams.get('fromBatch');
     const batchId = getId(student?.batch);
 
     return (
-      batches.find(
-        (batch) => String(batch._id) === String(batchId)
-      ) ||
+      batches.find((batch) => String(batch._id) === String(batchId)) ||
       (typeof student?.batch === "object" ? student.batch : null)
     );
   }
@@ -176,9 +167,7 @@ const fromBatchId = searchParams.get('fromBatch');
     const domainId = getId(batch?.domain);
 
     return (
-      domains.find(
-        (domain) => String(domain._id) === String(domainId)
-      ) ||
+      domains.find((domain) => String(domain._id) === String(domainId)) ||
       (typeof batch?.domain === "object" ? batch.domain : null)
     );
   }
@@ -204,11 +193,10 @@ const fromBatchId = searchParams.get('fromBatch');
       (total, module) =>
         total +
         (module.syllabus || []).reduce(
-          (sum, topic) =>
-            sum + Number(topic.classesRequired || 0),
-          0
+          (sum, topic) => sum + Number(topic.classesRequired || 0),
+          0,
         ),
-      0
+      0,
     );
   }
 
@@ -218,15 +206,14 @@ const fromBatchId = searchParams.get('fromBatch');
 
   function isModuleCompleted(student, moduleId) {
     return (student.completedModules || []).some(
-      (id) => String(getId(id)) === String(moduleId)
+      (id) => String(getId(id)) === String(moduleId),
     );
   }
 
   function getModuleTotalClasses(module) {
     return (module.syllabus || []).reduce(
-      (total, topic) =>
-        total + Number(topic.classesRequired || 0),
-      0
+      (total, topic) => total + Number(topic.classesRequired || 0),
+      0,
     );
   }
 
@@ -236,15 +223,15 @@ const fromBatchId = searchParams.get('fromBatch');
 
   const activeBatches = useMemo(
     () => batches.filter((batch) => batch.status === "active"),
-    [batches]
+    [batches],
   );
 
   const availableBatches = useMemo(
     () =>
       activeBatches.filter(
-        (batch) => getProgramCode(batch.program) === form.program
+        (batch) => getProgramCode(batch.program) === form.program,
       ),
-    [activeBatches, form.program]
+    [activeBatches, form.program],
   );
 
   const filteredStudents = useMemo(() => {
@@ -275,24 +262,21 @@ const fromBatchId = searchParams.get('fromBatch');
 
   function getStudentPayments(studentId) {
     return payments.filter(
-      (payment) =>
-        String(getId(payment.student)) === String(studentId)
+      (payment) => String(getId(payment.student)) === String(studentId),
     );
   }
 
   function getPaidAmount(studentId) {
     return getStudentPayments(studentId).reduce(
-      (total, payment) =>
-        total + Number(payment.amount || 0),
-      0
+      (total, payment) => total + Number(payment.amount || 0),
+      0,
     );
   }
 
   function getBalance(student) {
     return Math.max(
       0,
-      Number(student?.totalFee || 0) -
-        getPaidAmount(student?._id)
+      Number(student?.totalFee || 0) - getPaidAmount(student?._id),
     );
   }
 
@@ -305,9 +289,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
     attendance.forEach((entry) => {
       (entry.records || []).forEach((record) => {
-        if (
-          String(getId(record.student)) === String(studentId)
-        ) {
+        if (String(getId(record.student)) === String(studentId)) {
           result.push({
             date: entry.date,
             batch: entry.batch,
@@ -317,14 +299,12 @@ const fromBatchId = searchParams.get('fromBatch');
       });
     });
 
-    return result.sort((a, b) =>
-      (b.date || "").localeCompare(a.date || "")
-    );
+    return result.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   }
 
   function getAttendedCount(studentId) {
     return getStudentAttendance(studentId).filter(
-      (item) => item.present === true
+      (item) => item.present === true,
     ).length;
   }
 
@@ -388,10 +368,7 @@ const fromBatchId = searchParams.get('fromBatch');
       return;
     }
 
-    if (
-      form.parentPhone &&
-      !/^\d{10}$/.test(form.parentPhone)
-    ) {
+    if (form.parentPhone && !/^\d{10}$/.test(form.parentPhone)) {
       setError("Enter a valid 10-digit parent phone number");
       return;
     }
@@ -428,10 +405,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
     try {
       if (editingStudent) {
-        await api.put(
-          `/students/${editingStudent._id}`,
-          payload
-        );
+        await api.put(`/students/${editingStudent._id}`, payload);
 
         setShowForm(false);
         setForm(EMPTY_FORM);
@@ -440,7 +414,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
         const refreshed = await api.get("/students");
         const updated = refreshed.data.find(
-          (item) => item._id === editingStudent._id
+          (item) => item._id === editingStudent._id,
         );
 
         setSelectedStudent(updated || null);
@@ -454,7 +428,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
         if (!studentId) {
           throw new Error(
-            "Student was created, but the server did not return the student ID."
+            "Student was created, but the server did not return the student ID.",
           );
         }
 
@@ -478,9 +452,7 @@ const fromBatchId = searchParams.get('fromBatch');
       }
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Unable to save student"
+        err.response?.data?.message || err.message || "Unable to save student",
       );
     } finally {
       setSaving(false);
@@ -511,7 +483,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
   async function deleteStudent(student) {
     const confirmed = window.confirm(
-      `Remove ${student.name}? Their payment and attendance records may remain.`
+      `Remove ${student.name}? Their payment and attendance records may remain.`,
     );
 
     if (!confirmed) return;
@@ -524,9 +496,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to remove student"
-      );
+      setError(err.response?.data?.message || "Unable to remove student");
     }
   }
 
@@ -545,55 +515,94 @@ const fromBatchId = searchParams.get('fromBatch');
       await loadData();
 
       const refreshed = await api.get("/students");
-      const updated = refreshed.data.find(
-        (item) => item._id === student._id
-      );
+      const updated = refreshed.data.find((item) => item._id === student._id);
 
       setSelectedStudent(updated || null);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to update student"
-      );
+      setError(err.response?.data?.message || "Unable to update student");
     }
   }
 
+  // async function toggleModuleCompleted(student, module) {
+  //   const currentCompleted = student.completedModules || [];
+
+  //   const alreadyCompleted = isModuleCompleted(
+  //     student,
+  //     module._id
+  //   );
+
+  //   const updatedModules = alreadyCompleted
+  //     ? currentCompleted.filter(
+  //         (id) => String(getId(id)) !== String(module._id)
+  //       )
+  //     : [...currentCompleted, module._id];
+
+  //   try {
+  //     setError("");
+
+  //     await api.put(`/students/${student._id}`, {
+  //       completedModules: updatedModules,
+  //     });
+
+  //     await loadData();
+
+  //     const refreshed = await api.get("/students");
+  //     const updated = refreshed.data.find(
+  //       (item) => item._id === student._id
+  //     );
+
+  //     setSelectedStudent(updated || null);
+  //   } catch (err) {
+  //     setError(
+  //       err.response?.data?.message ||
+  //         "Unable to update module completion"
+  //     );
+  //   }
+  // }
   async function toggleModuleCompleted(student, module) {
     const currentCompleted = student.completedModules || [];
 
-    const alreadyCompleted = isModuleCompleted(
-      student,
-      module._id
-    );
+    const alreadyCompleted = isModuleCompleted(student, module._id);
 
     const updatedModules = alreadyCompleted
       ? currentCompleted.filter(
-          (id) => String(getId(id)) !== String(module._id)
+          (id) => String(getId(id)) !== String(module._id),
         )
       : [...currentCompleted, module._id];
 
     try {
       setError("");
 
-      await api.put(`/students/${student._id}`, {
+      const response = await api.put(`/students/${student._id}`, {
         completedModules: updatedModules,
       });
 
-      await loadData();
+      // Update the selected student without resetting the page.
+      const updatedStudent = response.data?.student || response.data;
 
-      const refreshed = await api.get("/students");
-      const updated = refreshed.data.find(
-        (item) => item._id === student._id
+      setSelectedStudent((previous) =>
+        previous
+          ? {
+              ...previous,
+              completedModules: updatedModules,
+            }
+          : previous,
       );
 
-      setSelectedStudent(updated || null);
+      // Update the student in the existing list, if applicable.
+      setStudents((previous) =>
+        previous.map((item) =>
+          item._id === student._id
+            ? { ...item, completedModules: updatedModules }
+            : item,
+        ),
+      );
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          "Unable to update module completion"
+        err.response?.data?.message || "Unable to update module completion",
       );
     }
   }
-
   // --------------------------------------------------
   // PAYMENT FORM
   // --------------------------------------------------
@@ -620,7 +629,7 @@ const fromBatchId = searchParams.get('fromBatch');
 
     if (amount > balance) {
       setError(
-        `Payment cannot exceed the pending balance of ₹${money(balance)}`
+        `Payment cannot exceed the pending balance of ₹${money(balance)}`,
       );
       return;
     }
@@ -638,9 +647,7 @@ const fromBatchId = searchParams.get('fromBatch');
       setShowPaymentForm(false);
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to save payment"
-      );
+      setError(err.response?.data?.message || "Unable to save payment");
     }
   }
 
@@ -651,9 +658,7 @@ const fromBatchId = searchParams.get('fromBatch');
       await api.delete(`/payments/${payment._id}`);
       await loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to delete payment"
-      );
+      setError(err.response?.data?.message || "Unable to delete payment");
     }
   }
 
@@ -662,9 +667,8 @@ const fromBatchId = searchParams.get('fromBatch');
   // --------------------------------------------------
 
   const currentStudent = selectedStudent
-    ? students.find(
-        (item) => item._id === selectedStudent._id
-      ) || selectedStudent
+    ? students.find((item) => item._id === selectedStudent._id) ||
+      selectedStudent
     : null;
 
   const selectedPayments = currentStudent
@@ -711,19 +715,13 @@ const fromBatchId = searchParams.get('fromBatch');
         ) : (
           <div className="student-module-list">
             {modules.map((module) => {
-              const completed = isModuleCompleted(
-                currentStudent,
-                module._id
-              );
+              const completed = isModuleCompleted(currentStudent, module._id);
 
               const topics = module.syllabus || [];
               const totalClasses = getModuleTotalClasses(module);
 
               return (
-                <div
-                  className="card student-module-card"
-                  key={module._id}
-                >
+                <div className="card student-module-card" key={module._id}>
                   <div className="student-section-heading">
                     <div>
                       <h3>{module.name}</h3>
@@ -734,11 +732,7 @@ const fromBatchId = searchParams.get('fromBatch');
                       </p>
                     </div>
 
-                    <span
-                      className={
-                        completed ? "completed" : "not-completed"
-                      }
-                    >
+                    <span className={completed ? "completed" : "not-completed"}>
                       {completed ? "Completed" : "Not completed"}
                     </span>
                   </div>
@@ -748,12 +742,8 @@ const fromBatchId = searchParams.get('fromBatch');
                       <p className="muted">No topics added.</p>
                     ) : (
                       topics.map((topic) => (
-                        <div
-                          className="module-topic"
-                          key={topic._id}
-                        >
-                          {topic.topic} (
-                          {Number(topic.classesRequired || 0)})
+                        <div className="module-topic" key={topic._id}>
+                          {topic.topic} ({Number(topic.classesRequired || 0)})
                         </div>
                       ))
                     )}
@@ -765,9 +755,7 @@ const fromBatchId = searchParams.get('fromBatch');
                       toggleModuleCompleted(currentStudent, module)
                     }
                   >
-                    {completed
-                      ? "Mark not completed"
-                      : "Mark completed"}
+                    {completed ? "Mark not completed" : "Mark completed"}
                   </button>
                 </div>
               );
@@ -790,12 +778,9 @@ const fromBatchId = searchParams.get('fromBatch');
     const modules = getStudentModules(currentStudent);
     const completedModules = getCompletedModuleCount(currentStudent);
 
-    const totalRequiredClasses =
-      getTotalRequiredClasses(currentStudent);
+    const totalRequiredClasses = getTotalRequiredClasses(currentStudent);
 
-    const attendedClasses = getAttendedCount(
-      currentStudent._id
-    );
+    const attendedClasses = getAttendedCount(currentStudent._id);
 
     const totalMarkedClasses = selectedAttendance.length;
 
@@ -803,14 +788,12 @@ const fromBatchId = searchParams.get('fromBatch');
     const balance = getBalance(currentStudent);
 
     const modulePercentage = modules.length
-      ? Math.round(
-          (completedModules / modules.length) * 100
-        )
+      ? Math.round((completedModules / modules.length) * 100)
       : 0;
 
     const parentWhatsApp = currentStudent.parentPhone
       ? `https://wa.me/91${currentStudent.parentPhone}?text=${encodeURIComponent(
-          `Hello, this is an update about ${currentStudent.name}.`
+          `Hello, this is an update about ${currentStudent.name}.`,
         )}`
       : "";
 
@@ -823,19 +806,17 @@ const fromBatchId = searchParams.get('fromBatch');
           <button
             className="secondary"
             onClick={() => {
-  if (fromBatchId) {
-    navigate(`/batches?batch=${fromBatchId}`);
-  } else {
-    setSelectedStudent(null);
-    setSelectedModule(null);
-    setError('');
-  }
-}}
+              if (fromBatchId) {
+                navigate(`/batches?batch=${fromBatchId}`);
+              } else {
+                setSelectedStudent(null);
+                setSelectedModule(null);
+                setError("");
+              }
+            }}
           >
             ‹ Back
           </button>
-
-        
         </div>
 
         <div className="card student-profile-card">
@@ -844,28 +825,23 @@ const fromBatchId = searchParams.get('fromBatch');
 
             <p className="muted">
               {getProgramCode(currentStudent.program)} ·{" "}
-              {domain?.name || "No domain"} ·{" "}
-              {batch?.name || "No batch"}
+              {domain?.name || "No domain"} · {batch?.name || "No batch"}
             </p>
 
             <p>
-              <strong>Tutor:</strong>{" "}
-              {tutor?.name || "Not assigned"}
+              <strong>Tutor:</strong> {tutor?.name || "Not assigned"}
             </p>
 
             <p>
-              <strong>Schedule:</strong>{" "}
-              {scheduleText}
+              <strong>Schedule:</strong> {scheduleText}
             </p>
 
             <p>
-              <strong>Batch started:</strong>{" "}
-              {batchStartDate}
+              <strong>Batch started:</strong> {batchStartDate}
             </p>
 
             <p>
-              <strong>Phone:</strong>{" "}
-              {currentStudent.phone || "Not provided"}
+              <strong>Phone:</strong> {currentStudent.phone || "Not provided"}
               {" · "}
               <strong>Parent:</strong>{" "}
               {currentStudent.parentPhone || "Not provided"}
@@ -905,20 +881,12 @@ const fromBatchId = searchParams.get('fromBatch');
 
           <div className="student-profile-status">
             <span
-              className={
-                currentStudent.isCompleted
-                  ? "completed"
-                  : "active"
-              }
+              className={currentStudent.isCompleted ? "completed" : "active"}
             >
-              {currentStudent.isCompleted
-                ? "Course completed"
-                : "Active"}
+              {currentStudent.isCompleted ? "Course completed" : "Active"}
             </span>
 
-            {currentStudent.isPlaced && (
-              <span className="placed">Placed</span>
-            )}
+            {currentStudent.isPlaced && <span className="placed">Placed</span>}
           </div>
         </div>
 
@@ -958,7 +926,23 @@ const fromBatchId = searchParams.get('fromBatch');
             {modulePercentage}%
           </p>
         </div>
+        <div className="student-profile-actions status-actions">
+          <button
+            type="button"
+            className={`course-status-btn ${
+              currentStudent.isCompleted ? "status-completed" : "status-active"
+            }`}
+            onClick={() => updateStudentStatus(currentStudent, "isCompleted")}
+          >
+            <span className="status-btn-icon">
+              {currentStudent.isCompleted ? "↻" : "✓"}
+            </span>
 
+            {currentStudent.isCompleted
+              ? "Mark Course Active"
+              : "Mark Course Completed"}
+          </button>
+        </div>
         <div className="card student-attendance-card">
           <div className="student-section-heading">
             <h3>Attendance</h3>
@@ -989,11 +973,7 @@ const fromBatchId = searchParams.get('fromBatch');
                     <tr key={`${item.date}-${index}`}>
                       <td>{item.date}</td>
                       <td>
-                        <span
-                          className={
-                            item.present ? "present" : "absent"
-                          }
-                        >
+                        <span className={item.present ? "present" : "absent"}>
                           {item.present ? "Present" : "Absent"}
                         </span>
                       </td>
@@ -1005,17 +985,10 @@ const fromBatchId = searchParams.get('fromBatch');
           )}
         </div>
 
-      
-
-        
-
         {/* ADD PAYMENT MODAL */}
 
         {showPaymentForm && (
-          <Modal
-            title="Add Payment"
-            onClose={() => setShowPaymentForm(false)}
-          >
+          <Modal title="Add Payment" onClose={() => setShowPaymentForm(false)}>
             <form className="formgrid" onSubmit={savePayment}>
               <label className="field">
                 Amount
@@ -1111,10 +1084,7 @@ const fromBatchId = searchParams.get('fromBatch');
         {/* EDIT STUDENT MODAL */}
 
         {showForm && (
-          <Modal
-            title="Edit Student"
-            onClose={() => setShowForm(false)}
-          >
+          <Modal title="Edit Student" onClose={() => setShowForm(false)}>
             <form className="formgrid" onSubmit={saveStudent}>
               <StudentFields
                 form={form}
@@ -1129,9 +1099,7 @@ const fromBatchId = searchParams.get('fromBatch');
                 <input
                   type="date"
                   value={form.nextDueDate}
-                  onChange={(e) =>
-                    updateForm("nextDueDate", e.target.value)
-                  }
+                  onChange={(e) => updateForm("nextDueDate", e.target.value)}
                 />
               </label>
 
@@ -1165,8 +1133,6 @@ const fromBatchId = searchParams.get('fromBatch');
         <div>
           <h2>Students ({filteredStudents.length})</h2>
         </div>
-
-        
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -1188,9 +1154,7 @@ const fromBatchId = searchParams.get('fromBatch');
           ].map(([value, label]) => (
             <button
               key={value}
-              className={
-                statusFilter === value ? "selected" : "secondary"
-              }
+              className={statusFilter === value ? "selected" : "secondary"}
               onClick={() => setStatusFilter(value)}
             >
               {label}
@@ -1246,18 +1210,15 @@ const fromBatchId = searchParams.get('fromBatch');
 
                   <p>
                     {getProgramCode(student.program)} ·{" "}
-                    {domain?.name || "No domain"} ·{" "}
-                    {batch?.name || "No batch"}
+                    {domain?.name || "No domain"} · {batch?.name || "No batch"}
                   </p>
 
                   <p>
-                    <strong>Tutor:</strong>{" "}
-                    {tutor?.name || "Not assigned"}
+                    <strong>Tutor:</strong> {tutor?.name || "Not assigned"}
                   </p>
 
                   <p>
-                    <strong>Schedule:</strong>{" "}
-                    {getBatchSchedule(batch)}
+                    <strong>Schedule:</strong> {getBatchSchedule(batch)}
                   </p>
 
                   <p>
@@ -1301,9 +1262,7 @@ const fromBatchId = searchParams.get('fromBatch');
                     type="number"
                     min="0"
                     value={form.paid}
-                    onChange={(e) =>
-                      updateForm("paid", e.target.value)
-                    }
+                    onChange={(e) => updateForm("paid", e.target.value)}
                   />
                 </label>
 
@@ -1312,9 +1271,7 @@ const fromBatchId = searchParams.get('fromBatch');
                     Payment mode
                     <select
                       value={form.mode}
-                      onChange={(e) =>
-                        updateForm("mode", e.target.value)
-                      }
+                      onChange={(e) => updateForm("mode", e.target.value)}
                     >
                       <option>Cash</option>
                       <option>UPI</option>
@@ -1331,9 +1288,8 @@ const fromBatchId = searchParams.get('fromBatch');
                     {money(
                       Math.max(
                         0,
-                        Number(form.totalFee || 0) -
-                          Number(form.paid || 0)
-                      )
+                        Number(form.totalFee || 0) - Number(form.paid || 0),
+                      ),
                     )}
                   </strong>
                 </div>
@@ -1345,9 +1301,7 @@ const fromBatchId = searchParams.get('fromBatch');
               <input
                 type="date"
                 value={form.nextDueDate}
-                onChange={(e) =>
-                  updateForm("nextDueDate", e.target.value)
-                }
+                onChange={(e) => updateForm("nextDueDate", e.target.value)}
               />
             </label>
 
@@ -1384,23 +1338,17 @@ const fromBatchId = searchParams.get('fromBatch');
 
             <label className="field">
               Username
-              <input
-                readOnly
-                value={createdCredentials.username}
-              />
+              <input readOnly value={createdCredentials.username} />
             </label>
 
             <label className="field">
               Initial password
-              <input
-                readOnly
-                value={createdCredentials.password}
-              />
+              <input readOnly value={createdCredentials.password} />
             </label>
 
             <p className="muted">
-              Share these login details with the student. They will
-              be asked to change their password after their first login.
+              Share these login details with the student. They will be asked to
+              change their password after their first login.
             </p>
 
             <button type="button" onClick={copyCredentials}>
@@ -1465,10 +1413,7 @@ function StudentFields({
           inputMode="numeric"
           value={form.parentPhone}
           onChange={(e) =>
-            updateForm(
-              "parentPhone",
-              e.target.value.replace(/\D/g, "")
-            )
+            updateForm("parentPhone", e.target.value.replace(/\D/g, ""))
           }
           placeholder="Optional"
         />
@@ -1513,7 +1458,6 @@ function StudentFields({
             </option>
           ))}
         </select>
-
         {availableBatches.length === 0 && (
           <small>No active batches available for this program.</small>
         )}

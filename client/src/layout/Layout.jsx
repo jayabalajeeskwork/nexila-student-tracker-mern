@@ -4,8 +4,8 @@ import { canAccessPage } from "../config/permissions";
 import "./Layout.css";
 
 const links = [
-  ["/", "Dashboard", "dashboard"],
-  ["/overview", "Overview", "overview"],
+  ["/", "Overview", "overview"],
+  ["/nexiladashboard", "Dashboard", "dashboard"],
   ["/students", "Students", "students"],
   ["/batches", "Batches", "batches"],
   ["/attendance", "Attendance", "attendance"],
