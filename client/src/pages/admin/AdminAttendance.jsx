@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import api from "../../api/http";
 import { today } from "../../utils/helpers";
@@ -35,6 +34,7 @@ export default function AdminAttendance() {
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
   const [message, setMessage] = useState("");
+  const [batchFilter, setBatchFilter] = useState("active");
 
   async function loadData() {
     try {
@@ -48,9 +48,7 @@ export default function AdminAttendance() {
       setStudents(studentRes.data);
       setHistory(attendanceRes.data);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to load attendance"
-      );
+      setMessage(error.response?.data?.message || "Unable to load attendance");
     } finally {
       setLoading(false);
     }
@@ -64,7 +62,7 @@ export default function AdminAttendance() {
     return history.find(
       (item) =>
         getBatchId(item.batch) === String(batchId) &&
-        item.date === selectedDate
+        item.date === selectedDate,
     );
   }
 
@@ -85,8 +83,7 @@ export default function AdminAttendance() {
     if (!selectedBatch) return [];
 
     return students.filter(
-      (student) =>
-        getBatchId(student.batch) === String(selectedBatch._id)
+      (student) => getBatchId(student.batch) === String(selectedBatch._id),
     );
   }, [students, selectedBatch]);
 
@@ -111,63 +108,57 @@ export default function AdminAttendance() {
     setMessage("");
   }
 
-  
-async function markAttendance(studentId, value) {
-  if (!selectedBatch || savingId) return;
+  async function markAttendance(studentId, value) {
+    if (!selectedBatch || savingId) return;
 
-  const previousMarks = { ...marks };
+    const previousMarks = { ...marks };
 
-  const updatedMarks = {
-    ...marks,
-    [studentId]: value,
-  };
+    const updatedMarks = {
+      ...marks,
+      [studentId]: value,
+    };
 
-  setMarks(updatedMarks);
-  setSavingId(studentId);
-  setMessage("");
+    setMarks(updatedMarks);
+    setSavingId(studentId);
+    setMessage("");
 
-  try {
-    await api.post("/attendance", {
-      date,
-      batch: selectedBatch._id,
-      student: studentId,
-      present: value === "present",
-    });
+    try {
+      await api.post("/attendance", {
+        date,
+        batch: selectedBatch._id,
+        student: studentId,
+        present: value === "present",
+      });
 
-    await loadData();
-    setMessage("Attendance updated successfully");
-  } catch (error) {
-    console.error("Attendance Error:", error);
-    console.error("Backend Response:", error.response?.data);
+      await loadData();
+      setMessage("Attendance updated successfully");
+    } catch (error) {
+      console.error("Attendance Error:", error);
+      console.error("Backend Response:", error.response?.data);
 
-    setMarks(previousMarks);
+      setMarks(previousMarks);
 
-    setMessage(
-      error.response?.data?.message ||
-      error.message ||
-      "Unable to update attendance"
-    );
-  } finally {
-    setSavingId("");
+      setMessage(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to update attendance",
+      );
+    } finally {
+      setSavingId("");
+    }
   }
-}
-
 
   const batchSummary = useMemo(() => {
     return batches.map((batch) => {
       const record = getRecord(batch._id, date);
       const records = record?.records || [];
 
-      const present = records.filter(
-        (item) => item.present === true
-      ).length;
+      const present = records.filter((item) => item.present === true).length;
 
-      const absent = records.filter(
-        (item) => item.present === false
-      ).length;
+      const absent = records.filter((item) => item.present === false).length;
 
       const total = students.filter(
-        (student) => getBatchId(student.batch) === String(batch._id)
+        (student) => getBatchId(student.batch) === String(batch._id),
       ).length;
 
       return {
@@ -180,9 +171,21 @@ async function markAttendance(studentId, value) {
     });
   }, [batches, students, history, date]);
 
-  const historyDates = [
-    ...new Set(history.map((item) => item.date)),
-  ].sort((a, b) => b.localeCompare(a));
+  const visibleBatchSummary = useMemo(() => {
+    if (batchFilter === "active") {
+      return batchSummary.filter((batch) => batch.status === "active");
+    }
+
+    if (batchFilter === "completed") {
+      return batchSummary.filter((batch) => batch.status === "completed");
+    }
+
+    return batchSummary;
+  }, [batchSummary, batchFilter]);
+
+  const historyDates = [...new Set(history.map((item) => item.date))].sort(
+    (a, b) => b.localeCompare(a),
+  );
 
   if (loading) {
     return (
@@ -244,12 +247,52 @@ async function markAttendance(studentId, value) {
 
           <div className="attendance-section-title">
             <h3>Batches</h3>
-            <span>{batchSummary.length} batches</span>
+            <span>{visibleBatchSummary.length} batches</span>
           </div>
 
-          {batchSummary.length ? (
+          {/* BATCH FILTER TABS */}
+          <div className="attendance-batch-tabs">
+            <button
+              type="button"
+              className={batchFilter === "active" ? "selected" : ""}
+              onClick={() => setBatchFilter("active")}
+            >
+              Active
+              <span>
+                {
+                  batchSummary.filter((batch) => batch.status === "active")
+                    .length
+                }
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={batchFilter === "completed" ? "selected" : ""}
+              onClick={() => setBatchFilter("completed")}
+            >
+              Completed
+              <span>
+                {
+                  batchSummary.filter((batch) => batch.status === "completed")
+                    .length
+                }
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={batchFilter === "all" ? "selected" : ""}
+              onClick={() => setBatchFilter("all")}
+            >
+              All
+              <span>{batchSummary.length}</span>
+            </button>
+          </div>
+
+          {visibleBatchSummary.length ? (
             <div className="attendance-batch-list">
-              {batchSummary.map((batch) => (
+              {visibleBatchSummary.map((batch) => (
                 <button
                   type="button"
                   className="attendance-batch-card"
@@ -278,7 +321,10 @@ async function markAttendance(studentId, value) {
               ))}
             </div>
           ) : (
-            <div className="attendance-empty">No batches available.</div>
+            <div className="attendance-empty">
+              No {batchFilter === "all" ? "" : batchFilter + " "}batches
+              available.
+            </div>
           )}
 
           <div className="attendance-history-card" id="attendance-history">
@@ -287,7 +333,7 @@ async function markAttendance(studentId, value) {
             {historyDates.length ? (
               historyDates.map((historyDate) => {
                 const dayRecords = history.filter(
-                  (item) => item.date === historyDate
+                  (item) => item.date === historyDate,
                 );
 
                 return (
@@ -315,10 +361,7 @@ async function markAttendance(studentId, value) {
         </>
       ) : (
         <>
-          <button
-            className="attendance-back-btn"
-            onClick={backToBatches}
-          >
+          <button className="attendance-back-btn" onClick={backToBatches}>
             ← All batches
           </button>
 
@@ -369,10 +412,7 @@ async function markAttendance(studentId, value) {
                 const isSaving = savingId === student._id;
 
                 return (
-                  <div
-                    className="attendance-student-card"
-                    key={student._id}
-                  >
+                  <div className="attendance-student-card" key={student._id}>
                     <div className="attendance-student-info">
                       <div>
                         <strong>{student.name}</strong>
@@ -380,17 +420,15 @@ async function markAttendance(studentId, value) {
                       </div>
 
                       <span
-                        className={`attendance-status ${
-                          value || "unmarked"
-                        }`}
+                        className={`attendance-status ${value || "unmarked"}`}
                       >
                         {isSaving
                           ? "Saving..."
                           : value === "present"
-                          ? "Present"
-                          : value === "absent"
-                          ? "Absent"
-                          : "Not marked"}
+                            ? "Present"
+                            : value === "absent"
+                              ? "Absent"
+                              : "Not marked"}
                       </span>
                     </div>
 
@@ -401,9 +439,7 @@ async function markAttendance(studentId, value) {
                           value === "present" ? "active" : ""
                         }`}
                         disabled={!!savingId}
-                        onClick={() =>
-                          markAttendance(student._id, "present")
-                        }
+                        onClick={() => markAttendance(student._id, "present")}
                       >
                         ✓ Present
                       </button>
@@ -414,9 +450,7 @@ async function markAttendance(studentId, value) {
                           value === "absent" ? "active" : ""
                         }`}
                         disabled={!!savingId}
-                        onClick={() =>
-                          markAttendance(student._id, "absent")
-                        }
+                        onClick={() => markAttendance(student._id, "absent")}
                       >
                         ✕ Absent
                       </button>
@@ -426,14 +460,10 @@ async function markAttendance(studentId, value) {
               })}
             </div>
           ) : (
-            <div className="attendance-empty">
-              No students in this batch.
-            </div>
+            <div className="attendance-empty">No students in this batch.</div>
           )}
 
-          {message && (
-            <p className="attendance-message">{message}</p>
-          )}
+          {message && <p className="attendance-message">{message}</p>}
         </>
       )}
     </section>
